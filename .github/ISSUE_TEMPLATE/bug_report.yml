@@ -1,11 +1,14 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-issue-forms.json
+
 name: Bug report
 description: The surface doesn't render or behave as documented
+
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for the report. The package version, the renderer, and the browser make most bugs reproducible on the first try. Report a security problem through [private vulnerability reporting](https://github.com/imsvidskiy/glass-surface/security/advisories/new) instead.
+
   - type: textarea
     attributes:
       label: What happened
@@ -14,6 +17,7 @@ body:
     id: what-happened
     validations:
       required: true
+
   - type: textarea
     attributes:
       label: Steps to reproduce
@@ -24,6 +28,7 @@ body:
     id: steps
     validations:
       required: true
+
   - type: input
     attributes:
       label: Version
@@ -31,6 +36,7 @@ body:
     id: version
     validations:
       required: true
+
   - type: dropdown
     attributes:
       label: Package
@@ -42,6 +48,7 @@ body:
     id: package
     validations:
       required: true
+
   - type: dropdown
     attributes:
       label: Renderer
@@ -53,6 +60,7 @@ body:
     id: renderer
     validations:
       required: true
+
   - type: input
     attributes:
       label: Browser and OS
@@ -60,9 +68,9 @@ body:
     id: browser
     validations:
       required: true
+
   - type: textarea
     attributes:
       label: Screenshot
       description: What the surface looks like, if it renders at all.
-
     id: screenshot

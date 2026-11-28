@@ -1,11 +1,14 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-issue-forms.json
+
 name: Feature request
 description: Propose an option, a renderer improvement, or a framework adapter
+
 body:
   - type: markdown
     attributes:
       value: |
         Describe the problem before the solution.
+
   - type: textarea
     attributes:
       label: Problem
@@ -14,6 +17,7 @@ body:
     id: problem
     validations:
       required: true
+
   - type: textarea
     attributes:
       label: Proposal
@@ -21,11 +25,13 @@ body:
     id: proposal
     validations:
       required: true
+
   - type: textarea
     attributes:
       label: Alternatives
       description: Workarounds you tried or other designs you considered.
     id: alternatives
+
   - type: dropdown
     attributes:
       label: Package
@@ -35,5 +41,4 @@ body:
         - "@imsvidskiy/glass-surface-react"
         - Playground
         - New adapter
-
     id: package

@@ -1,9 +1,12 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-issue-config.json
+
 blank_issues_enabled: false
+
 contact_links:
   - name: Security vulnerability
     url: https://github.com/imsvidskiy/glass-surface/security/advisories/new
     about: Report a vulnerability privately. Don't open a public issue for a security problem.
+
   - name: Playground
     url: https://glass-surface.svidware.workers.dev
     about: Try every option live before filing an issue.
