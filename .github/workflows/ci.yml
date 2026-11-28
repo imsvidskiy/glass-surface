@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+
 name: CI
 
 on:
@@ -10,13 +11,14 @@ env:
   FORCE_COLOR: "1"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,6 +42,7 @@ jobs:
 
       - name: Test
         run: bun run test
+
     timeout-minutes: 10
 
 permissions:
