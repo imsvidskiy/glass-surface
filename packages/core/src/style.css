@@ -1,4 +1,4 @@
-/* biome-ignore-all lint/suspicious/useBaseline: backdrop filters and light-dark are progressive here and degrade to a plain tinted surface where unsupported */
+/* biome-ignore-all lint/suspicious/useBaseline: backdrop filters and light-dark degrade to a plain tinted surface where unsupported, and a browser without prefers-reduced-transparency keeps the glass */
 
 .glass-surface {
   --glass-tint: light-dark(
@@ -14,6 +14,7 @@
   --glass-depth:
     0 4px 16px rgb(17 17 26 / 0.05), 0 8px 24px rgb(17 17 26 / 0.05),
     0 16px 56px rgb(17 17 26 / 0.05);
+  --glass-opaque-color: light-dark(hsl(240 12% 97%), hsl(240 4% 16%));
 
   position: relative;
   display: flex;
@@ -131,4 +132,17 @@
 .glass-surface--pending {
   opacity: 0;
   transition: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface {
+    background: var(--glass-opaque-color) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .glass-surface > .glass-surface__canvas,
+  .glass-surface > .glass-surface__frame {
+    display: none;
+  }
 }
