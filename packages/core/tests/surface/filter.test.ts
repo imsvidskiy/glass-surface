@@ -6,6 +6,7 @@ import { describeFilter } from "../../src/surface/filter";
 const STATE: GlassSurfaceState = {
   displacementMap: "data:image/png;base64,map",
   mode: "svg",
+  radius: 20,
   shape: {
     status: "none",
   },

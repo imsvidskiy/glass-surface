@@ -23,6 +23,7 @@ function createState(mode: GlassSurfaceState["mode"], shape: ShapeState): GlassS
   return {
     displacementMap: "data:image/png;base64,map",
     mode,
+    radius: 20,
     shape,
     size: {
       height: 80,
@@ -84,7 +85,7 @@ test("getSurfaceClasses marks a surface with a traced shape", () => {
   ]);
 });
 
-test("getSurfaceProperties carries the options that the stylesheet reads", () => {
+test("getSurfaceProperties carries the options and the radius that the stylesheet reads", () => {
   const options = {
     ...defaultOptions,
     backgroundOpacity: 0.25,
@@ -92,15 +93,36 @@ test("getSurfaceProperties carries the options that the stylesheet reads", () =>
     saturation: 1.4,
   };
 
-  const state = createState("svg", {
-    status: "failed",
-  });
+  const state: GlassSurfaceState = {
+    ...createState("svg", {
+      status: "failed",
+    }),
+    radius: 32,
+  };
 
   expect(getSurfaceProperties("glass-surface-7", options, state)).toEqual({
     "--glass-filter": "url(#glass-surface-7)",
     "--glass-frost": "0.25",
     "--glass-radius": "32px",
     "--glass-saturation": "1.4",
+  });
+});
+
+test("getSurfaceProperties takes the radius from the state for an inherited radius", () => {
+  const options = {
+    ...defaultOptions,
+    borderRadius: "inherit" as const,
+  };
+
+  const state: GlassSurfaceState = {
+    ...createState("svg", {
+      status: "none",
+    }),
+    radius: 12.5,
+  };
+
+  expect(getSurfaceProperties("glass-surface-7", options, state)).toMatchObject({
+    "--glass-radius": "12.5px",
   });
 });
 

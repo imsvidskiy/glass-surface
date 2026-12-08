@@ -35,12 +35,12 @@ export function getSurfaceClasses({ displacementMap, mode, shape }: GlassSurface
 export function getSurfaceProperties(
   filterId: string,
   options: GlassSurfaceOptions,
-  { shape }: GlassSurfaceState
+  { radius, shape }: GlassSurfaceState
 ): SurfaceProperties {
   const properties: SurfaceProperties = {
     "--glass-filter": `url(#${filterId})`,
     "--glass-frost": `${options.backgroundOpacity}`,
-    "--glass-radius": `${options.borderRadius}px`,
+    "--glass-radius": `${radius}px`,
     "--glass-saturation": `${options.saturation}`,
   };
 

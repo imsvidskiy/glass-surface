@@ -16,6 +16,14 @@ test("resolveOptions keeps the given options", () => {
   expect(options.blur).toBe(defaultOptions.blur);
 });
 
+test("resolveOptions keeps an inherited radius", () => {
+  const options = resolveOptions({
+    borderRadius: "inherit",
+  });
+
+  expect(options.borderRadius).toBe("inherit");
+});
+
 test("resolveOptions treats undefined as not given", () => {
   const options = resolveOptions({
     blur: undefined,

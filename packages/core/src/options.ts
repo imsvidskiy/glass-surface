@@ -33,7 +33,7 @@ export type GlassSurfaceOptions = {
   backgroundOpacity: number;
   blueOffset: number;
   blur: number;
-  borderRadius: number;
+  borderRadius: number | "inherit";
   borderWidth: number;
   brightness: number;
   displace: number;

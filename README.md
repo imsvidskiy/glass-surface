@@ -89,7 +89,7 @@ Every option is a prop of the React component and a key of the object that
 | `backgroundOpacity` | number                          | `0`            | Opacity of the tint, from 0 to 1.                                                            |
 | `blueOffset`        | number                          | `20`           | Extra displacement of the blue channel.                                                      |
 | `blur`              | number                          | `11`           | Softness of the transition between the edge and the center, in pixels.                       |
-| `borderRadius`      | number                          | `20`           | Corner radius, in pixels.                                                                    |
+| `borderRadius`      | number or `"inherit"`           | `20`           | Corner radius, in pixels. `"inherit"` takes the radius of the parent, read on every resize.  |
 | `borderWidth`       | number                          | `0.07`         | Width of the refracting edge, as a fraction of half the shorter side.                        |
 | `brightness`        | number                          | `50`           | Lightness of the flat center of the displacement map, from 0 to 100.                         |
 | `displace`          | number                          | `0.8`          | Blur of the refracted result, in pixels.                                                     |
@@ -144,6 +144,27 @@ Each renderer has limits:
 - A WebGL surface redraws only when the backdrop, the layout, or an option
   changes, and pauses while it is off screen or the tab is hidden. A `<canvas>`
   backdrop counts as changed on every frame.
+
+## Styling
+
+The stylesheet reads these custom properties. Set them on the surface, such as
+through `className`, instead of overriding its rules:
+
+| Property                  | Default            | What it sets                                                                      |
+| ------------------------- | ------------------ | --------------------------------------------------------------------------------- |
+| `--glass-backdrop-filter` | None               | Backdrop filters, such as `blur(16px)`, that frost what lies behind the glass.    |
+| `--glass-bevel`           | Inset shadows      | Shadows along the inner edge of a surface without a `shape`; `none` removes them. |
+| `--glass-depth`           | Drop shadows       | Shadow under the surface while it refracts.                                       |
+| `--glass-opaque-color`    | Light or dark gray | Background of the surface when the user prefers reduced transparency.             |
+
+The SVG filter refracts the backdrop after `--glass-backdrop-filter`, and the
+fallback applies it in place of its own blur and saturation. WebGL refracts the
+`backdrop` and ignores it. Set it rather than `backdrop-filter`, which would
+replace the SVG filter and the refraction with it.
+
+When the user prefers reduced transparency, the surface drops its backdrop
+filters, the WebGL canvas, and the tint, and fills with `--glass-opaque-color`
+over any background or backdrop filter of your own.
 
 ## Packages
 

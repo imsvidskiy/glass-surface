@@ -24,9 +24,29 @@ export function scaleSize({ height, width }: Size, scale: number): Size {
   };
 }
 
+export function parseLength(value: string, basis: number): number {
+  const length = Number.parseFloat(value);
+
+  if (Number.isNaN(length)) {
+    return 0;
+  }
+
+  if (value.endsWith("%")) {
+    return (length / 100) * basis;
+  }
+
+  return length;
+}
+
 export function measureElement(element: HTMLElement): Size {
   return {
     height: element.offsetHeight,
     width: element.offsetWidth,
   };
+}
+
+export function measureCornerRadius(element: HTMLElement): number {
+  const [horizontal] = getComputedStyle(element).borderTopLeftRadius.split(" ");
+
+  return parseLength(horizontal, element.offsetWidth);
 }
