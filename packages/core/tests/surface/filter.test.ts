@@ -24,6 +24,28 @@ test("describeFilter returns null outside the SVG mode", () => {
   expect(describeFilter("glass", defaultOptions, state)).toBeNull();
 });
 
+test("describeFilter returns null while the surface has no displacement map", () => {
+  const state: GlassSurfaceState = {
+    ...STATE,
+    displacementMap: "",
+  };
+
+  expect(describeFilter("glass", defaultOptions, state)).toBeNull();
+});
+
+test("describeFilter returns null for a surface that has no size yet", () => {
+  const state: GlassSurfaceState = {
+    ...STATE,
+    displacementMap: "",
+    size: {
+      height: 0,
+      width: 0,
+    },
+  };
+
+  expect(describeFilter("glass", defaultOptions, state)).toBeNull();
+});
+
 test("describeFilter pads the filter region by the reach of the blur", () => {
   const options = {
     ...defaultOptions,

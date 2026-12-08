@@ -1,5 +1,6 @@
 import type { GlassSurfaceOptions } from "../options";
 import type { GlassSurfaceState } from "./controller";
+import { resolveRenderedMode } from "./mode";
 
 type Channel = "blue" | "green" | "red";
 
@@ -58,7 +59,7 @@ export function describeFilter(
   options: GlassSurfaceOptions,
   { displacementMap, mode, size }: GlassSurfaceState
 ): FilterDescription | null {
-  if (mode !== "svg") {
+  if (resolveRenderedMode(mode, displacementMap) !== "svg") {
     return null;
   }
 

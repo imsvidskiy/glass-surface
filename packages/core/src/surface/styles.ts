@@ -1,6 +1,7 @@
 import type { GlassSurfaceOptions } from "../options";
 import type { ShapeState } from "../shape/shape-tracer";
 import type { GlassSurfaceState } from "./controller";
+import { resolveRenderedMode } from "./mode";
 
 export type SurfaceProperties = Record<`--glass-${string}`, string>;
 
@@ -23,10 +24,10 @@ export function toFilterId(id: string): string {
   return `glass-surface-${id.replaceAll(/[^\w-]/gu, "")}`;
 }
 
-export function getSurfaceClasses({ mode, shape }: GlassSurfaceState): string[] {
+export function getSurfaceClasses({ displacementMap, mode, shape }: GlassSurfaceState): string[] {
   return [
     "glass-surface",
-    `glass-surface--${mode}`,
+    `glass-surface--${resolveRenderedMode(mode, displacementMap)}`,
     ...SHAPE_CLASSES[shape.status],
   ];
 }

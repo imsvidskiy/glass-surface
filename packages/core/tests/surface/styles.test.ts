@@ -21,7 +21,7 @@ const READY_SHAPE: ShapeState = {
 
 function createState(mode: GlassSurfaceState["mode"], shape: ShapeState): GlassSurfaceState {
   return {
-    displacementMap: "",
+    displacementMap: "data:image/png;base64,map",
     mode,
     shape,
     size: {
@@ -45,6 +45,20 @@ test("getSurfaceClasses names the mode", () => {
   expect(getSurfaceClasses(state)).toEqual([
     "glass-surface",
     "glass-surface--webgl",
+  ]);
+});
+
+test("getSurfaceClasses names the fallback until the SVG filter has its displacement map", () => {
+  const state: GlassSurfaceState = {
+    ...createState("svg", {
+      status: "none",
+    }),
+    displacementMap: "",
+  };
+
+  expect(getSurfaceClasses(state)).toEqual([
+    "glass-surface",
+    "glass-surface--fallback",
   ]);
 });
 
