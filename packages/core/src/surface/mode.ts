@@ -39,3 +39,15 @@ export function resolveMode(input: ModeInput): GlassMode {
 
   return "fallback";
 }
+
+export function resolveRenderedMode(mode: GlassMode, displacementMap: string): GlassMode {
+  if (mode !== "svg") {
+    return mode;
+  }
+
+  if (displacementMap === "") {
+    return "fallback";
+  }
+
+  return mode;
+}
