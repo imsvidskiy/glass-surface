@@ -1,10 +1,10 @@
+import type { MapLayout } from "../displacement/displacement-map";
 import { createDisplacementMapper } from "../displacement/displacement-map";
 import type { Size } from "../lib/geometry";
-import { EMPTY_SIZE, isEmptySize, measureElement } from "../lib/geometry";
+import { EMPTY_SIZE, isEmptySize, measureCornerRadius, measureElement } from "../lib/geometry";
 import { haveSameValues, memoizeLatest } from "../lib/memoize";
 import type { GlassSurfaceInput, GlassSurfaceOptions } from "../options";
 import { resolveOptions } from "../options";
-import type { ShapeField } from "../shape/shape-field";
 import type { ShapeState } from "../shape/shape-tracer";
 import { createShapeTracer } from "../shape/shape-tracer";
 import type { WebglRenderer } from "../webgl/renderer";
@@ -18,6 +18,7 @@ type Listener = () => void;
 export type GlassSurfaceState = {
   readonly displacementMap: string;
   readonly mode: GlassMode;
+  readonly radius: number;
   readonly shape: ShapeState;
   readonly size: Size;
 };
@@ -46,6 +47,20 @@ function measureSize(element: HTMLElement, previous: Size): Size {
   return size;
 }
 
+function measureParentRadius(element: HTMLElement | null): number {
+  if (element === null) {
+    return 0;
+  }
+
+  const { parentElement } = element;
+
+  if (parentElement === null) {
+    return 0;
+  }
+
+  return measureCornerRadius(parentElement);
+}
+
 export function createGlassSurfaceController(input: GlassSurfaceInput = {}): GlassSurfaceController {
   const listeners = new Set<Listener>();
   const shapeTracer = createShapeTracer(updateState);
@@ -62,6 +77,7 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
   let state: GlassSurfaceState = {
     displacementMap: "",
     mode: "fallback",
+    radius: resolveRadius(),
     shape: shapeTracer.trace(EMPTY_SIZE).state,
     size: EMPTY_SIZE,
   };
@@ -155,16 +171,24 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
     return getMode();
   }
 
-  function resolveMap(mode: GlassMode, size: Size, field: ShapeField | null): HTMLCanvasElement | null {
+  function resolveRadius(): number {
+    if (options.borderRadius === "inherit") {
+      return measureParentRadius(element);
+    }
+
+    return options.borderRadius;
+  }
+
+  function resolveMap(mode: GlassMode, layout: MapLayout): HTMLCanvasElement | null {
     if (mode === "fallback") {
       return null;
     }
 
-    if (isEmptySize(size)) {
+    if (isEmptySize(layout.size)) {
       return map;
     }
 
-    return drawMap(options, size, field);
+    return drawMap(options, layout);
   }
 
   function resolveMapUrl(mode: GlassMode): string {
@@ -187,14 +211,20 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
     }
 
     const size = measureSize(element, state.size);
+    const radius = resolveRadius();
     const mode = syncRenderer(element);
     const shape = shapeTracer.trace(size);
 
-    map = resolveMap(mode, size, shape.field);
+    map = resolveMap(mode, {
+      field: shape.field,
+      radius,
+      size,
+    });
 
     const next: GlassSurfaceState = {
       displacementMap: resolveMapUrl(mode),
       mode,
+      radius,
       shape: shape.state,
       size,
     };

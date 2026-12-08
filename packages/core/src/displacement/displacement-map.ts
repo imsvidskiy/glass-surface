@@ -5,11 +5,13 @@ import type { ShapeField } from "../shape/shape-field";
 import { createRectangleMap } from "./rectangle-map";
 import { createShapeMap } from "./shape-map";
 
-export type DisplacementMapper = (
-  options: GlassSurfaceOptions,
-  size: Size,
-  field: ShapeField | null
-) => HTMLCanvasElement;
+export type MapLayout = {
+  field: ShapeField | null;
+  radius: number;
+  size: Size;
+};
+
+export type DisplacementMapper = (options: GlassSurfaceOptions, layout: MapLayout) => HTMLCanvasElement;
 
 const TEXEL_BUDGET = 250_000;
 
@@ -21,7 +23,7 @@ export function createDisplacementMapper(): DisplacementMapper {
   const drawRectangle = memoizeLatest(createRectangleMap);
   const drawShape = memoizeLatest(createShapeMap);
 
-  function drawMap(options: GlassSurfaceOptions, size: Size, field: ShapeField | null): HTMLCanvasElement {
+  function drawMap(options: GlassSurfaceOptions, { field, radius, size }: MapLayout): HTMLCanvasElement {
     const input = {
       blur: options.blur,
       brightness: options.brightness,
@@ -33,7 +35,7 @@ export function createDisplacementMapper(): DisplacementMapper {
     if (field === null) {
       return drawRectangle({
         ...input,
-        borderRadius: options.borderRadius,
+        borderRadius: radius,
         height: size.height,
         mixBlendMode: options.mixBlendMode,
         width: size.width,

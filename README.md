@@ -89,7 +89,7 @@ Every option is a prop of the React component and a key of the object that
 | `backgroundOpacity` | number                          | `0`            | Opacity of the tint, from 0 to 1.                                                            |
 | `blueOffset`        | number                          | `20`           | Extra displacement of the blue channel.                                                      |
 | `blur`              | number                          | `11`           | Softness of the transition between the edge and the center, in pixels.                       |
-| `borderRadius`      | number                          | `20`           | Corner radius, in pixels.                                                                    |
+| `borderRadius`      | number or `"inherit"`           | `20`           | Corner radius, in pixels. `"inherit"` takes the radius of the parent, read on every resize.  |
 | `borderWidth`       | number                          | `0.07`         | Width of the refracting edge, as a fraction of half the shorter side.                        |
 | `brightness`        | number                          | `50`           | Lightness of the flat center of the displacement map, from 0 to 100.                         |
 | `displace`          | number                          | `0.8`          | Blur of the refracted result, in pixels.                                                     |

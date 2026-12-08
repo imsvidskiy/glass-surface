@@ -1,7 +1,8 @@
 import type { GlassSurfaceOptions } from "@imsvidskiy/glass-surface";
 import { defaultOptions } from "@imsvidskiy/glass-surface";
 
-export type Settings = GlassSurfaceOptions & {
+export type Settings = Omit<GlassSurfaceOptions, "borderRadius"> & {
+  borderRadius: number;
   height: number;
   width: number;
 };

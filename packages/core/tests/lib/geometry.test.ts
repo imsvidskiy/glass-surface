@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isEmptySize, scaleSize } from "../../src/lib/geometry";
+import { isEmptySize, parseLength, scaleSize } from "../../src/lib/geometry";
 
 test("isEmptySize is true when a side is zero", () => {
   expect(
@@ -45,4 +45,20 @@ test("scaleSize never returns an empty size", () => {
     height: 1,
     width: 30,
   });
+});
+
+test("parseLength reads a length in pixels", () => {
+  expect(parseLength("16px", 200)).toBe(16);
+  expect(parseLength("0px", 200)).toBe(0);
+  expect(parseLength("3.35544e+07px", 200)).toBe(33_554_400);
+});
+
+test("parseLength resolves a percentage against the basis", () => {
+  expect(parseLength("50%", 200)).toBe(100);
+  expect(parseLength("12.5%", 80)).toBe(10);
+});
+
+test("parseLength returns zero for a value it can't read", () => {
+  expect(parseLength("", 200)).toBe(0);
+  expect(parseLength("calc(50% + 4px)", 200)).toBe(0);
 });
