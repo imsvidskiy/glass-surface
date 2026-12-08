@@ -120,7 +120,7 @@ The React component adds its own props:
 
 | Renderer | Refracts                       | Where                      |
 | -------- | ------------------------------ | -------------------------- |
-| SVG      | Whatever is behind the element | Chromium                   |
+| SVG      | Whatever is behind the element | Chromium on the GPU        |
 | WebGL    | The `backdrop`                 | Every browser with WebGL 2 |
 | Fallback | Nothing; frosted glass         | Everywhere else            |
 
@@ -136,6 +136,10 @@ Each renderer has limits:
 
 - The SVG filter sees only the pixels directly behind the surface, so a strong
   distortion mirrors them at the edge instead of pulling in what lies beyond.
+- Chromium without the GPU, such as a headless browser or one with hardware
+  acceleration off, misplaces the SVG filter at a pixel ratio above 1 and
+  smears the edge gray. Where WebGL is missing or names a software renderer,
+  the surface treats Chromium as one of the other browsers.
 - WebGL reads the `backdrop` pixels, so a cross-origin image or video needs
   CORS headers and the `crossorigin` attribute. A cross-origin `shape` needs
   CORS headers with every renderer.
