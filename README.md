@@ -145,6 +145,22 @@ Each renderer has limits:
   changes, and pauses while it is off screen or the tab is hidden. A `<canvas>`
   backdrop counts as changed on every frame.
 
+## Styling
+
+The stylesheet reads these custom properties. Set them on the surface, such as
+through `className`, instead of overriding its rules:
+
+| Property                  | Default       | What it sets                                                                      |
+| ------------------------- | ------------- | --------------------------------------------------------------------------------- |
+| `--glass-backdrop-filter` | None          | Backdrop filters, such as `blur(16px)`, that frost what lies behind the glass.    |
+| `--glass-bevel`           | Inset shadows | Shadows along the inner edge of a surface without a `shape`; `none` removes them. |
+| `--glass-depth`           | Drop shadows  | Shadow under the surface while it refracts.                                       |
+
+The SVG filter refracts the backdrop after `--glass-backdrop-filter`, and the
+fallback applies it in place of its own blur and saturation. WebGL refracts the
+`backdrop` and ignores it. Set it rather than `backdrop-filter`, which would
+replace the SVG filter and the refraction with it.
+
 ## Packages
 
 | Package                                             | What it is                                            |
