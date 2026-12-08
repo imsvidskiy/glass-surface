@@ -156,11 +156,18 @@ through `className`, instead of overriding its rules:
 | `--glass-bevel`           | Inset shadows      | Shadows along the inner edge of a surface without a `shape`; `none` removes them. |
 | `--glass-depth`           | Drop shadows       | Shadow under the surface while it refracts.                                       |
 | `--glass-opaque-color`    | Light or dark gray | Background of the surface when the user prefers reduced transparency.             |
+| `--glass-tint`            | White or black     | Fill of the surface, at the alpha that `backgroundOpacity` sets.                  |
 
 The SVG filter refracts the backdrop after `--glass-backdrop-filter`, and the
 fallback applies it in place of its own blur and saturation. WebGL refracts the
 `backdrop` and ignores it. Set it rather than `backdrop-filter`, which would
 replace the SVG filter and the refraction with it.
+
+The fallback fills with `--glass-tint` and draws `--glass-bevel` as well, so
+one set of values styles every renderer. Unset, it keeps a denser gray fill and
+a light rim, which stay readable without refraction. The surface sets
+`--glass-frost` to `backgroundOpacity`, so a tint such as
+`rgb(255 255 255 / var(--glass-frost))` follows the option.
 
 When the user prefers reduced transparency, the surface drops its backdrop
 filters, the WebGL canvas, and the tint, and fills with `--glass-opaque-color`

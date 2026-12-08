@@ -88,19 +88,21 @@
 }
 
 .glass-surface--fallback {
+  --glass-tint: light-dark(
+    hsl(240 12% 97% / calc(0.45 + var(--glass-frost) * 0.5)),
+    hsl(240 4% 16% / calc(0.4 + var(--glass-frost) * 0.5))
+  );
   --glass-line-color: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.28));
   --glass-glow-color: light-dark(
     rgb(255 255 255 / 0.28),
     rgb(255 255 255 / 0.1)
   );
-
-  background: light-dark(
-    hsl(240 12% 97% / calc(0.45 + var(--glass-frost) * 0.5)),
-    hsl(240 4% 16% / calc(0.4 + var(--glass-frost) * 0.5))
-  );
-  box-shadow:
+  --glass-bevel:
     inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.12)),
     inset 0 1px 0 light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2));
+
+  background: var(--glass-tint);
+  box-shadow: var(--glass-bevel);
   -webkit-backdrop-filter: var(
     --glass-backdrop-filter,
     blur(24px) saturate(calc(var(--glass-saturation) * 1.8))
