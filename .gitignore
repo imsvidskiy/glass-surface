@@ -13,6 +13,11 @@ dist/
 .env
 .env.*
 
+# Agents
+
+/.claude/settings.local.json
+/.claude/worktrees/
+
 # Editors
 
 .idea/
