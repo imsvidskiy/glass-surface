@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "glass-surface-monorepo",
+      "name": "glass-surface",
       "devDependencies": {
         "@arethetypeswrong/core": "^0.18.5",
         "@biomejs/biome": "^2.6.9",

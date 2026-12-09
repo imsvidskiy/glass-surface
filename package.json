@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
-  "name": "glass-surface-monorepo",
+  "name": "glass-surface",
   "private": true,
   "type": "module",
   "workspaces": {
