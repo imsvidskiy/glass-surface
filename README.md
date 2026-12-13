@@ -1,8 +1,9 @@
 # Glass Surface
 
-[![CI](https://github.com/imsvidskiy/glass-surface/actions/workflows/ci.yml/badge.svg)](https://github.com/imsvidskiy/glass-surface/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@imsvidskiy/glass-surface)](https://www.npmjs.com/package/@imsvidskiy/glass-surface)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/@imsvidskiy/glass-surface)](https://www.npmjs.com/package/@imsvidskiy/glass-surface)
+[![npm downloads in the last 18 months](https://img.shields.io/npm/d18m/@imsvidskiy/glass-surface)](https://www.npmjs.com/package/@imsvidskiy/glass-surface)
+[![CI status](https://img.shields.io/github/actions/workflow/status/imsvidskiy/glass-surface/ci.yml?branch=main&label=CI)](https://github.com/imsvidskiy/glass-surface/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Glass Surface refracts the background around the edge of an element. Adjust the
 curvature, separate the color channels, or use an image as the outline.
