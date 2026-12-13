@@ -4,11 +4,14 @@
   "version": "3.4.1",
   "description": "Refractive liquid glass React component",
   "keywords": [
-    "backdrop-filter",
-    "glass",
-    "glassmorphism",
     "liquid-glass",
+    "react-glass",
+    "glassmorphism",
     "react",
+    "glass",
+    "refraction",
+    "backdrop-filter",
+    "svg-filter",
     "webgl"
   ],
   "homepage": "https://github.com/imsvidskiy/glass-surface/tree/main/packages/react#readme",
