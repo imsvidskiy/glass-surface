@@ -1,36 +1,22 @@
 # Security policy
 
-This page covers which versions of Glass Surface are supported, how to report a
-vulnerability, and what is in scope. [CONTRIBUTING.md](CONTRIBUTING.md) covers
-every other contribution.
+Glass Surface supports the latest release and `main`. Update older versions
+before checking whether a problem still occurs.
 
-## Supported versions
+## Report a vulnerability
 
-| Version                       | Supported                        |
-| ----------------------------- | -------------------------------- |
-| The latest release and `main` | Yes                              |
-| Older releases                | No, update to the latest release |
+Use [GitHub private vulnerability reporting](https://github.com/imsvidskiy/glass-surface/security/advisories/new).
+Keep details private until the advisory is published.
 
-## Reporting a vulnerability
+Include the affected package and version, browser, steps to reproduce or a proof
+of concept, and the expected impact.
 
-Report a vulnerability through [GitHub private vulnerability
-reporting](https://github.com/imsvidskiy/glass-surface/security/advisories/new).
-Don't open a public issue, pull request, or discussion for a security problem.
-
-Include what helps reproduce and assess the issue:
-
-- The package, its version, and the browser.
-- Steps to reproduce, or a proof of concept.
-- The impact you expect.
-
-You receive an acknowledgment within three business days and a triage decision
-within seven business days. A confirmed vulnerability is fixed in a new release
-and disclosed in a GitHub security advisory that credits you, unless you ask
-otherwise. Keep the report private until the advisory is published.
+We acknowledge reports within three business days and make a triage decision
+within seven business days. We fix confirmed vulnerabilities in a new release
+and publish a GitHub security advisory with credit unless you opt out.
 
 ## Scope
 
-In scope: the packages in this repository and the playground.
-
-Out of scope: vulnerabilities in browsers or in the frameworks the packages plug
-into, unless Glass Surface's use of them causes the problem.
+This policy covers both packages and the playground. Report issues in a
+browser or host framework to that project unless Glass Surface's use of it
+causes the vulnerability.

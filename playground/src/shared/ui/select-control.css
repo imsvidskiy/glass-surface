@@ -4,7 +4,6 @@
   right: 18px;
   width: 6px;
   height: 6px;
-
   pointer-events: none;
   content: "";
   border: solid var(--muted);
@@ -14,16 +13,14 @@
 
 .select-control__select {
   padding: 4px 20px 4px 6px;
-
   font: inherit;
   color: var(--text);
-
   appearance: none;
   cursor: pointer;
   background: transparent;
   border: 0;
-}
 
-.select-control__select:focus {
-  outline: none;
+  &:focus {
+    outline: none;
+  }
 }

@@ -1,35 +1,48 @@
+import type { GridLine } from "./geometry";
+
 type LineBuffers = {
   boundaries: Float64Array;
-  distances: Float64Array;
-  values: Float64Array;
+  values: Float32Array;
   vertices: Int32Array;
 };
 
 export const UNREACHED = 1e20;
 
-function findIntersection(values: Float64Array, vertex: number, position: number): number {
+function findIntersection(values: Float32Array, vertex: number, position: number): number {
   const rise = values[position] + position * position - (values[vertex] + vertex * vertex);
 
   return rise / (2 * position - 2 * vertex);
 }
 
-function transformLine({ boundaries, distances, values, vertices }: LineBuffers, length: number): void {
+function transformLine(
+  grid: Float32Array,
+  { boundaries, values, vertices }: LineBuffers,
+  { length, offset, stride }: GridLine,
+): void {
   let hull = 0;
 
+  values[0] = grid[offset];
+
   vertices[0] = 0;
+
   boundaries[0] = -UNREACHED;
   boundaries[1] = UNREACHED;
 
   for (let position = 1; position < length; position += 1) {
+    values[position] = grid[offset + position * stride];
+
     let boundary = findIntersection(values, vertices[hull], position);
 
     while (boundary <= boundaries[hull]) {
       hull -= 1;
+
       boundary = findIntersection(values, vertices[hull], position);
     }
 
     hull += 1;
+
     vertices[hull] = position;
+
     boundaries[hull] = boundary;
     boundaries[hull + 1] = UNREACHED;
   }
@@ -41,9 +54,9 @@ function transformLine({ boundaries, distances, values, vertices }: LineBuffers,
       hull += 1;
     }
 
-    const offset = position - vertices[hull];
+    const delta = position - vertices[hull];
 
-    distances[position] = offset * offset + values[vertices[hull]];
+    grid[offset + position * stride] = delta * delta + values[vertices[hull]];
   }
 }
 
@@ -52,28 +65,23 @@ export function transformSquaredDistances(grid: Float32Array, columns: number, r
 
   const buffers: LineBuffers = {
     boundaries: new Float64Array(length + 1),
-    distances: new Float64Array(length),
-    values: new Float64Array(length),
+    values: new Float32Array(length),
     vertices: new Int32Array(length),
   };
 
   for (let column = 0; column < columns; column += 1) {
-    for (let row = 0; row < rows; row += 1) {
-      buffers.values[row] = grid[row * columns + column];
-    }
-
-    transformLine(buffers, rows);
-
-    for (let row = 0; row < rows; row += 1) {
-      grid[row * columns + column] = buffers.distances[row];
-    }
+    transformLine(grid, buffers, {
+      length: rows,
+      offset: column,
+      stride: columns,
+    });
   }
 
   for (let row = 0; row < rows; row += 1) {
-    const start = row * columns;
-
-    buffers.values.set(grid.subarray(start, start + columns));
-    transformLine(buffers, columns);
-    grid.set(buffers.distances.subarray(0, columns), start);
+    transformLine(grid, buffers, {
+      length: columns,
+      offset: row * columns,
+      stride: 1,
+    });
   }
 }

@@ -1,9 +1,8 @@
 import type { FilterDescription, FilterPrimitive } from "@imsvidskiy/glass-surface";
-import type { ReactNode } from "react";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 
 type SurfaceFilterProps = {
-  description: FilterDescription | null;
+  description: FilterDescription;
 };
 
 function renderPrimitive({ attributes, result, tag }: FilterPrimitive): ReactNode {
@@ -15,10 +14,6 @@ function renderPrimitive({ attributes, result, tag }: FilterPrimitive): ReactNod
 }
 
 export function SurfaceFilter({ description }: SurfaceFilterProps): ReactNode {
-  if (description === null) {
-    return null;
-  }
-
   return (
     <svg aria-hidden="true" className="glass-surface__filter">
       <filter {...description.attributes}>{description.primitives.map(renderPrimitive)}</filter>

@@ -1,7 +1,6 @@
 import { isEmptySize, measureElement } from "../lib/geometry";
 import { getPixelRatio } from "../lib/pixel-ratio";
-import type { BackdropElement } from "../options";
-import { getContentBox } from "./backdrop";
+import { type BackdropVersion, getContentBox } from "./backdrop";
 
 export type Frame = {
   layoutHeight: number;
@@ -13,7 +12,7 @@ export type Frame = {
   stepY: number;
 };
 
-export function measureFrame(element: HTMLElement, backdrop: BackdropElement): Frame | null {
+export function measureFrame(element: HTMLElement, backdrop: BackdropVersion): Frame | null {
   const layout = measureElement(element);
 
   if (isEmptySize(layout)) {

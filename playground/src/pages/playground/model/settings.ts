@@ -1,5 +1,4 @@
-import type { GlassSurfaceOptions } from "@imsvidskiy/glass-surface";
-import { defaultOptions } from "@imsvidskiy/glass-surface";
+import { defaultOptions, type GlassSurfaceOptions } from "@imsvidskiy/glass-surface";
 
 export type Settings = Omit<GlassSurfaceOptions, "borderRadius"> & {
   borderRadius: number;
@@ -13,11 +12,7 @@ export type NumericSetting = {
 
 export type SettingChangeHandler = <Name extends keyof Settings>(value: Settings[Name], name: Name) => void;
 
-export const BACKDROP_NAMES = [
-  "1",
-  "2",
-  "3",
-] as const;
+export const BACKDROP_NAMES = ["1", "2", "3"] as const;
 
 export type BackdropName = (typeof BACKDROP_NAMES)[number];
 

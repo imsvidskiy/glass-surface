@@ -1,12 +1,23 @@
-# yaml-language-server: $schema=https://json.schemastore.org/lefthook.json
+# yaml-language-server: $schema=./node_modules/lefthook/schema.json
 
 glob_matcher: doublestar
 
 pre-commit:
+  piped: true
   jobs:
-    - name: ultracite
-      run: bun x --no-install ultracite fix {staged_files}
-      glob: "**/*.{css,html,json,jsonc,md,ts,tsx,yml}"
+    - name: format
+      run: bun x --no-install prettier --write {staged_files}
+      glob: "**/*.{css,html,js,json,md,ts,tsx,yml}"
+      stage_fixed: true
+
+    - name: scripts
+      run: bun x --no-install eslint --fix {staged_files} && bun x --no-install prettier --write {staged_files}
+      glob: "**/*.{js,ts,tsx}"
+      stage_fixed: true
+
+    - name: styles
+      run: bun x --no-install stylelint --fix {staged_files} && bun x --no-install prettier --write {staged_files}
+      glob: "**/*.css"
       stage_fixed: true
 
 pre-push:

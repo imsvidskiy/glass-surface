@@ -1,20 +1,35 @@
 import { expect, test } from "bun:test";
-import { isEmptySize, parseLength, scaleSize } from "../../src/lib/geometry";
+import { haveSameSize, isEmptySize, parseLength, scaleSize } from "../../src/lib/geometry";
 
 test("isEmptySize is true when a side is zero", () => {
   expect(
     isEmptySize({
       height: 0,
       width: 120,
-    })
+    }),
   ).toBe(true);
 
   expect(
     isEmptySize({
       height: 80,
       width: 120,
-    })
+    }),
   ).toBe(false);
+});
+
+test("haveSameSize compares only dimensions, including inherited DOM properties", () => {
+  const size = {
+    height: 80,
+    width: 120,
+  };
+
+  const element = Object.create(size);
+
+  expect(haveSameSize(size, element)).toBe(true);
+
+  element.width = 0;
+
+  expect(haveSameSize(size, element)).toBe(false);
 });
 
 test("scaleSize rounds to whole pixels", () => {
@@ -23,7 +38,8 @@ test("scaleSize rounds to whole pixels", () => {
       height: 81,
       width: 201,
     },
-    1.5
+
+    1.5,
   );
 
   expect(size).toEqual({
@@ -38,7 +54,8 @@ test("scaleSize never returns an empty size", () => {
       height: 2,
       width: 300,
     },
-    0.1
+
+    0.1,
   );
 
   expect(size).toEqual({

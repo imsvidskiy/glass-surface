@@ -7,13 +7,9 @@ export type SurfaceProperties = Record<`--glass-${string}`, string>;
 
 const SHAPE_CLASSES: Record<ShapeState["status"], string[]> = {
   failed: [],
-  loading: [
-    "glass-surface--pending",
-  ],
+  loading: ["glass-surface--pending"],
   none: [],
-  ready: [
-    "glass-surface--shaped",
-  ],
+  ready: ["glass-surface--shaped"],
 };
 
 function escapeUrl(source: string): string {
@@ -35,7 +31,7 @@ export function getSurfaceClasses({ displacementMap, mode, shape }: GlassSurface
 export function getSurfaceProperties(
   filterId: string,
   options: GlassSurfaceOptions,
-  { radius, shape }: GlassSurfaceState
+  { radius, shape }: GlassSurfaceState,
 ): SurfaceProperties {
   const properties: SurfaceProperties = {
     "--glass-filter": `url(#${filterId})`,

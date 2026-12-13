@@ -1,8 +1,42 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
   "name": "glass-surface",
-  "private": true,
   "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "check": "prettier --check . && eslint . && stylelint '{packages,playground}/**/src/**/*.css' && bun run --filter playground check",
+    "deploy": "bun run --filter playground deploy",
+    "dev": "bun run --filter playground dev",
+    "fix": "prettier --write . && eslint . --fix && stylelint '{packages,playground}/**/src/**/*.css' --fix && prettier --write .",
+    "prepare": "lefthook install",
+    "release": "bun run build && bun publish --recursive",
+    "test": "bun test",
+    "typecheck": "bun run --filter '*' typecheck",
+    "version-packages": "changeset version && bun install --lockfile-only"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@changesets/cli": "^3.1.0",
+    "@eslint/js": "^9.39.5",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "@stylistic/stylelint-plugin": "^6.0.2",
+    "@tsconfig/bases": "^1.0.30",
+    "@types/bun": "^1.4.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "lefthook": "^2.3.1",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "stylelint": "^18.2.0",
+    "stylelint-config-recess-order": "^7.10.2",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-order": "^9.0.0",
+    "tsdown": "^0.23.8",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "packageManager": "bun@1.4.5",
+  "private": true,
   "workspaces": {
     "packages": [
       "packages/*",
@@ -12,32 +46,8 @@
       "@types/react": "^19.3.3",
       "@types/react-dom": "^19.3.0",
       "react": "^19.3.1",
-      "react-dom": "^19.3.1"
+      "react-dom": "^19.3.1",
+      "typescript": "^7.0.2"
     }
-  },
-  "scripts": {
-    "build": "tsdown",
-    "check": "ultracite check && bun run --filter playground check",
-    "deploy": "bun run --filter playground deploy",
-    "dev": "bun run --filter playground dev",
-    "fix": "ultracite fix",
-    "prepare": "lefthook install",
-    "release": "bun run build && bun publish --recursive",
-    "test": "bun test",
-    "typecheck": "bun run --filter '*' typecheck",
-    "version-packages": "changeset version && bun install --lockfile-only"
-  },
-  "devDependencies": {
-    "@arethetypeswrong/core": "^0.18.5",
-    "@biomejs/biome": "^2.6.10",
-    "@changesets/cli": "^3.1.0",
-    "@tsconfig/bases": "^1.0.30",
-    "@types/bun": "^1.4.5",
-    "lefthook": "^2.3.1",
-    "publint": "^0.3.25",
-    "tsdown": "^0.23.8",
-    "typescript": "^7.0.2",
-    "ultracite": "^8.3.2"
-  },
-  "packageManager": "bun@1.4.5"
+  }
 }

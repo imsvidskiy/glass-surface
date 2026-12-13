@@ -4,38 +4,42 @@
   "version": "3.4.0",
   "description": "Refractive liquid glass for any element",
   "keywords": [
-    "glass",
-    "liquid-glass",
-    "glassmorphism",
     "backdrop-filter",
-    "webgl",
-    "refraction"
+    "glass",
+    "glassmorphism",
+    "liquid-glass",
+    "refraction",
+    "webgl"
   ],
   "homepage": "https://github.com/imsvidskiy/glass-surface/tree/main/packages/core#readme",
   "bugs": "https://github.com/imsvidskiy/glass-surface/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/imsvidskiy/glass-surface.git",
-    "directory": "packages/core"
-  },
   "license": "MIT",
   "author": "Vlad Svidskiy (https://github.com/imsvidskiy)",
-  "sideEffects": [
-    "**/*.css"
+  "files": [
+    "dist"
   ],
-  "type": "module",
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json",
     "./style.css": "./dist/style.css"
   },
-  "files": [
-    "dist"
-  ],
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imsvidskiy/glass-surface.git",
+    "directory": "packages/core"
+  },
   "scripts": {
     "typecheck": "tsc && tsc --project tests"
   },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "catalog:"
+  },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

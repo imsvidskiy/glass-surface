@@ -39,15 +39,18 @@ function displaceChannel(channel: Channel, offset: number, options: GlassSurface
         xChannelSelector: options.xChannel,
         yChannelSelector: options.yChannel,
       },
+
       result: displaced,
       tag: "feDisplacementMap",
     },
+
     {
       attributes: {
         in: displaced,
         type: "matrix",
         values: CHANNEL_MATRICES[channel],
       },
+
       result: channel,
       tag: "feColorMatrix",
     },
@@ -57,13 +60,14 @@ function displaceChannel(channel: Channel, offset: number, options: GlassSurface
 export function describeFilter(
   id: string,
   options: GlassSurfaceOptions,
-  { displacementMap, mode, size }: GlassSurfaceState
+  { displacementMap, mode, size }: GlassSurfaceState,
 ): FilterDescription | null {
   if (resolveRenderedMode(mode, displacementMap) !== "svg") {
     return null;
   }
 
-  const padding = Math.ceil(Math.max(0, options.displace) * BLUR_REACH);
+  const blur = Math.max(0, options.displace);
+  const padding = Math.ceil(blur * BLUR_REACH);
 
   return {
     attributes: {
@@ -74,6 +78,7 @@ export function describeFilter(
       x: -padding,
       y: -padding,
     },
+
     primitives: [
       {
         attributes: {
@@ -84,35 +89,43 @@ export function describeFilter(
           x: 0,
           y: 0,
         },
+
         result: "map",
         tag: "feImage",
       },
+
       ...displaceChannel("red", options.redOffset, options),
       ...displaceChannel("green", options.greenOffset, options),
       ...displaceChannel("blue", options.blueOffset, options),
+
       {
         attributes: {
           in: "red",
           in2: "green",
           mode: "screen",
         },
+
         result: "red-green",
         tag: "feBlend",
       },
+
       {
         attributes: {
           in: "red-green",
           in2: "blue",
           mode: "screen",
         },
+
         result: "refracted",
         tag: "feBlend",
       },
+
       {
         attributes: {
           in: "refracted",
-          stdDeviation: options.displace,
+          stdDeviation: blur,
         },
+
         result: "output",
         tag: "feGaussianBlur",
       },

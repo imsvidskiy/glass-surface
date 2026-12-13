@@ -1,197 +1,106 @@
 # Glass Surface
 
-Refractive liquid glass effect for the web.
-
 [![CI](https://github.com/imsvidskiy/glass-surface/actions/workflows/ci.yml/badge.svg)](https://github.com/imsvidskiy/glass-surface/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@imsvidskiy/glass-surface)](https://www.npmjs.com/package/@imsvidskiy/glass-surface)
-[![Downloads](https://img.shields.io/npm/d18m/@imsvidskiy/glass-surface)](https://www.npmjs.com/package/@imsvidskiy/glass-surface)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-The surface bends what lies behind it at the edge, splits the colors like a
-lens, and keeps the center calm. Try it in the
-[playground](https://glass-surface.svidware.workers.dev).
+Glass Surface refracts the background around the edge of an element. Adjust the
+curvature, separate the color channels, or use an image as the outline.
+[Try the playground](https://glass-surface.svidware.workers.dev) to preview the effect and copy the React code.
 
-![The playground: a glass card over a patterned backdrop and the Customize panel](.github/screenshots/playground.webp)
+![Glass over a patterned background with controls for the renderer and appearance](.github/screenshots/playground.webp)
 
-## Features
+## Get started
 
-- **Refraction in every browser.** An SVG filter refracts the page in
-  Chromium, WebGL refracts an image, video, or canvas everywhere else, and
-  frosted glass covers the rest.
-- **Any shape.** The alpha channel of an image becomes the outline, with a
-  bevel that follows it.
-- **Chromatic aberration.** Each color channel bends by its own amount.
-- **Any framework.** One core for JavaScript and TypeScript, and a React
-  component on top.
+Choose one package. Each includes the same stylesheet and supports the options below.
 
-## Install
+| Environment              | Install                                       | Guide                                                      |
+| ------------------------ | --------------------------------------------- | ---------------------------------------------------------- |
+| JavaScript or TypeScript | `npm install @imsvidskiy/glass-surface`       | [Mount, update and destroy a surface](packages/core#usage) |
+| React 19                 | `npm install @imsvidskiy/glass-surface-react` | [Render a component and pass a ref](packages/react#usage)  |
 
-```sh
-npm install @imsvidskiy/glass-surface-react
-```
-
-Without React, install `@imsvidskiy/glass-surface`. pnpm, Yarn, and Bun work
-the same way.
-
-## Usage
-
-With React 19:
-
-```tsx
-import "@imsvidskiy/glass-surface-react/style.css";
-import { GlassSurface } from "@imsvidskiy/glass-surface-react";
-import { useRef } from "react";
-
-export function TabBar() {
-  const photoRef = useRef<HTMLImageElement>(null);
-
-  return (
-    <>
-      <img alt="" ref={photoRef} src="/photo.jpg" />
-
-      <GlassSurface backdrop={photoRef} borderRadius={38} height={76} width={320}>
-        …
-      </GlassSurface>
-    </>
-  );
-}
-```
-
-Without a framework:
-
-```ts
-import "@imsvidskiy/glass-surface/style.css";
-import { createGlassSurface } from "@imsvidskiy/glass-surface";
-
-const panel = document.querySelector<HTMLElement>("#panel");
-const photo = document.querySelector<HTMLImageElement>("#photo");
-
-if (panel !== null) {
-  const surface = createGlassSurface(panel, {
-    backdrop: photo,
-  });
-
-  surface.update({
-    distortionScale: -90,
-  });
-  surface.destroy();
-}
-```
+For a background image, video or canvas, position the surface over the media
+and pass the element or its ref as `backdrop`. This lets WebGL reproduce the
+effect where the browser cannot refract the page directly.
 
 ## Options
 
-Every option is a prop of the React component and a key of the object that
-`createGlassSurface` and `update` take.
+Pass these as React props or in the options object for `createGlassSurface`.
+The core instance's `update` merges a partial set of options. Passing
+`undefined` resets an option to its default.
 
-| Option              | Type                            | Default        | What it sets                                                                                 |
-| ------------------- | ------------------------------- | -------------- | -------------------------------------------------------------------------------------------- |
-| `backdrop`          | element, ref, or `null`         | `null`         | The `<img>`, `<video>`, or `<canvas>` behind the surface, or a ref to it. WebGL refracts it. |
-| `backgroundOpacity` | number                          | `0`            | Opacity of the tint, from 0 to 1.                                                            |
-| `blueOffset`        | number                          | `20`           | Extra displacement of the blue channel.                                                      |
-| `blur`              | number                          | `11`           | Softness of the transition between the edge and the center, in pixels.                       |
-| `borderRadius`      | number or `"inherit"`           | `20`           | Corner radius, in pixels. `"inherit"` takes the radius of the parent, read on every resize.  |
-| `borderWidth`       | number                          | `0.07`         | Width of the refracting edge, as a fraction of half the shorter side.                        |
-| `brightness`        | number                          | `50`           | Lightness of the flat center of the displacement map, from 0 to 100.                         |
-| `displace`          | number                          | `0.8`          | Blur of the refracted result, in pixels.                                                     |
-| `distortionScale`   | number                          | `-180`         | Strength of the displacement.                                                                |
-| `greenOffset`       | number                          | `10`           | Extra displacement of the green channel.                                                     |
-| `mixBlendMode`      | CSS blend mode                  | `"difference"` | Blend mode of the vertical gradient in the displacement map.                                 |
-| `opacity`           | number                          | `0.93`         | How strongly the flat center overrides the edge gradient, from 0 to 1.                       |
-| `redOffset`         | number                          | `0`            | Extra displacement of the red channel.                                                       |
-| `refraction`        | boolean                         | `true`         | Turns refraction on. Without it the surface is frosted.                                      |
-| `renderer`          | `"auto"`, `"svg"`, or `"webgl"` | `"auto"`       | The renderer to prefer, as described in [Renderers](#renderers).                             |
-| `saturation`        | number                          | `1`            | Saturation multiplier of the refracted backdrop.                                             |
-| `shape`             | URL or `null`                   | `null`         | An image whose alpha channel is the outline of the surface.                                  |
-| `xChannel`          | `"R"`, `"G"`, `"B"`, or `"A"`   | `"R"`          | Displacement map channel that drives the horizontal shift.                                   |
-| `yChannel`          | `"R"`, `"G"`, `"B"`, or `"A"`   | `"G"`          | Displacement map channel that drives the vertical shift.                                     |
+| Option              | Type                           | Default        | Effect                                                                                |
+| ------------------- | ------------------------------ | -------------- | ------------------------------------------------------------------------------------- |
+| `backdrop`          | Element, ref or `null`         | `null`         | Image, video or canvas sampled by WebGL.                                              |
+| `backgroundOpacity` | Number                         | `0`            | Tint opacity from 0 to 1.                                                             |
+| `blueOffset`        | Number                         | `20`           | Additional blue channel displacement.                                                 |
+| `blur`              | Number                         | `11`           | Softness of the transition from the edge to the center, in pixels.                    |
+| `borderRadius`      | Number or `"inherit"`          | `20`           | Radius in pixels. Inheritance reads the parent's top-left radius on mount and resize. |
+| `borderWidth`       | Number                         | `0.07`         | Edge width as a fraction of half the shorter side, clamped to 0–1.                    |
+| `brightness`        | Number                         | `50`           | Lightness of the displacement map's center from 0 to 100.                             |
+| `displace`          | Number                         | `0.8`          | Blur applied after refraction, in pixels.                                             |
+| `distortionScale`   | Number                         | `-180`         | Strength and direction of displacement.                                               |
+| `greenOffset`       | Number                         | `10`           | Additional green channel displacement.                                                |
+| `mixBlendMode`      | Blend mode                     | `"difference"` | How the horizontal and vertical gradients combine on a rectangular surface.           |
+| `opacity`           | Number                         | `0.93`         | Strength of the flat center relative to the edge gradient, from 0 to 1.               |
+| `redOffset`         | Number                         | `0`            | Additional red channel displacement.                                                  |
+| `refraction`        | Boolean                        | `true`         | Set to `false` for frosted glass.                                                     |
+| `renderer`          | `"auto"`, `"svg"` or `"webgl"` | `"auto"`       | Preferred [renderer](#renderers).                                                     |
+| `saturation`        | Number                         | `1`            | Saturation multiplier.                                                                |
+| `shape`             | Image URL or `null`            | `null`         | Fits the image inside the surface and traces its alpha channel.                       |
+| `xChannel`          | `"R"`, `"G"`, `"B"` or `"A"`   | `"R"`          | Map channel for horizontal displacement.                                              |
+| `yChannel`          | `"R"`, `"G"`, `"B"` or `"A"`   | `"G"`          | Map channel for vertical displacement.                                                |
 
-The React component adds its own props:
-
-| Prop        | Type                | Default | What it sets                                                                                    |
-| ----------- | ------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| `children`  | node                | none    | The content on the glass.                                                                       |
-| `className` | string              | none    | Extra classes on the surface.                                                                   |
-| `element`   | `"div"` or `"span"` | `"div"` | The tag of the surface and its content. Use `"span"` inside phrasing content such as a heading. |
-| `height`    | CSS height          | `80`    | Height of the surface.                                                                          |
-| `style`     | style object        | none    | Extra styles on the surface.                                                                    |
-| `width`     | CSS width           | `200`   | Width of the surface.                                                                           |
+A surface with a `shape` stays transparent while the image loads. If loading
+or tracing fails, the surface uses its rectangular outline. Cross-origin
+shapes require CORS headers.
 
 ## Renderers
 
-| Renderer | Refracts                       | Where                      |
-| -------- | ------------------------------ | -------------------------- |
-| SVG      | Whatever is behind the element | Chromium on the GPU        |
-| WebGL    | The `backdrop`                 | Every browser with WebGL 2 |
-| Fallback | Nothing; frosted glass         | Everywhere else            |
+The SVG filter samples the page directly behind the surface. Glass Surface
+uses it in supported Chromium browsers with GPU acceleration. Firefox, Safari
+and software rendering follow the “SVG unavailable” column.
 
-The `renderer` option picks between them:
+| Preference | SVG available                        | SVG unavailable                                |
+| ---------- | ------------------------------------ | ---------------------------------------------- |
+| `"auto"`   | SVG                                  | WebGL with a backdrop, otherwise frosted glass |
+| `"svg"`    | SVG                                  | Frosted glass                                  |
+| `"webgl"`  | WebGL with a backdrop, otherwise SVG | WebGL with a backdrop, otherwise frosted glass |
 
-| `renderer` | Chromium                             | Other browsers                                |
-| ---------- | ------------------------------------ | --------------------------------------------- |
-| `"auto"`   | SVG                                  | WebGL with a `backdrop`, the fallback without |
-| `"svg"`    | SVG                                  | Fallback                                      |
-| `"webgl"`  | WebGL with a `backdrop`, SVG without | WebGL with a `backdrop`, the fallback without |
+- **SVG** samples only the area behind the surface. Strong displacement can mirror pixels at the edge.
+- **WebGL 2** uses one context per surface. If initialization or drawing fails,
+  the surface switches to SVG where available, then to frosted glass.
+  Set `crossorigin="anonymous"` on cross-origin media and enable CORS on the server.
+- **Frosted glass** uses a CSS tint and backdrop blur. Setting `refraction={false}`
+  selects it regardless of the preferred renderer.
 
-Each renderer has limits:
-
-- The SVG filter sees only the pixels directly behind the surface, so a strong
-  distortion mirrors them at the edge instead of pulling in what lies beyond.
-- Chromium without the GPU, such as a headless browser or one with hardware
-  acceleration off, misplaces the SVG filter at a pixel ratio above 1 and
-  smears the edge gray. Where WebGL is missing or names a software renderer,
-  the surface treats Chromium as one of the other browsers.
-- WebGL reads the `backdrop` pixels, so a cross-origin image or video needs
-  CORS headers and the `crossorigin` attribute. A cross-origin `shape` needs
-  CORS headers with every renderer.
-- Every WebGL surface owns a context, and browsers keep about 16 per page.
-  Surfaces beyond that fall back to the SVG filter or to frosted glass.
-- A WebGL surface redraws only when the backdrop, the layout, or an option
-  changes, and pauses while it is off screen or the tab is hidden. A `<canvas>`
-  backdrop counts as changed on every frame.
+WebGL pauses off screen and in hidden tabs. It redraws when the layout,
+options or media change. A canvas counts as new content every frame.
+A ref can start with `current: null`. WebGL waits for the media to become available.
 
 ## Styling
 
-The stylesheet reads these custom properties. Set them on the surface, such as
-through `className`, instead of overriding its rules:
+Load the package stylesheet first and set these custom properties on the surface.
 
-| Property                  | Default            | What it sets                                                                      |
-| ------------------------- | ------------------ | --------------------------------------------------------------------------------- |
-| `--glass-backdrop-filter` | None               | Backdrop filters, such as `blur(16px)`, that frost what lies behind the glass.    |
-| `--glass-bevel`           | Inset shadows      | Shadows along the inner edge of a surface without a `shape`; `none` removes them. |
-| `--glass-depth`           | Drop shadows       | Shadow under the surface while it refracts.                                       |
-| `--glass-opaque-color`    | Light or dark gray | Background of the surface when the user prefers reduced transparency.             |
-| `--glass-tint`            | White or black     | Fill of the surface, at the alpha that `backgroundOpacity` sets.                  |
+| Property                  | Default            | Effect                                                                                     |
+| ------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
+| `--glass-backdrop-filter` | Renderer default   | Runs before SVG refraction or replaces the fallback blur and saturation. WebGL ignores it. |
+| `--glass-bevel`           | Inset shadows      | Inner edge of rectangular surfaces. Set to `none` to remove it.                            |
+| `--glass-depth`           | Drop shadows       | Shadow beneath a refracting rectangle.                                                     |
+| `--glass-opaque-color`    | Light or dark gray | Solid background for reduced transparency.                                                 |
+| `--glass-tint`            | Light or dark fill | Surface tint. Use `var(--glass-frost)` for the alpha controlled by `backgroundOpacity`.    |
 
-The SVG filter refracts the backdrop after `--glass-backdrop-filter`, and the
-fallback applies it in place of its own blur and saturation. WebGL refracts the
-`backdrop` and ignores it. Set it rather than `backdrop-filter`, which would
-replace the SVG filter and the refraction with it.
+```css
+.panel {
+  --glass-backdrop-filter: blur(12px);
+  --glass-tint: rgb(42 94 152 / var(--glass-frost));
+}
+```
 
-The fallback fills with `--glass-tint` and draws `--glass-bevel` as well, so
-one set of values styles every renderer. Unset, it keeps a denser gray fill and
-a light rim, which stay readable without refraction. The surface sets
-`--glass-frost` to `backgroundOpacity`, so a tint such as
-`rgb(255 255 255 / var(--glass-frost))` follows the option.
+Setting `backdrop-filter` directly replaces the SVG filter. When the user
+prefers reduced transparency, the surface stops refraction, disables backdrop
+filters and uses `--glass-opaque-color`.
 
-When the user prefers reduced transparency, the surface drops its backdrop
-filters, the WebGL canvas, and the tint, and fills with `--glass-opaque-color`
-over any background or backdrop filter of your own.
+## Project
 
-## Packages
-
-| Package                                             | What it is                                            |
-| --------------------------------------------------- | ----------------------------------------------------- |
-| [`@imsvidskiy/glass-surface`](packages/core)        | The framework-free core for JavaScript and TypeScript |
-| [`@imsvidskiy/glass-surface-react`](packages/react) | The React component                                   |
-
-## Contributing
-
-Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
-setup, the checks CI runs, and the conventions, and
-[Releasing](docs/releasing.md) covers releases. Report vulnerabilities
-privately as described in [SECURITY.md](SECURITY.md).
-
-## License
-
-Glass Surface is licensed under the MIT license, whose text is in
-[LICENSE](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Releasing](docs/releasing.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)

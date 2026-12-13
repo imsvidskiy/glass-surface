@@ -1,68 +1,93 @@
 import { POSITION_LOCATION, VERTEX_SHADER } from "./shaders";
 
-export type Program<Uniform extends string> = {
-  handle: WebGLProgram;
-  uniforms: Record<Uniform, WebGLUniformLocation | null>;
+type Program<Uniform extends string> = {
+  activate: () => Record<Uniform, WebGLUniformLocation | null>;
+  destroy: () => void;
 };
 
-function compileShader(gl: WebGL2RenderingContext, type: GLenum, source: string): WebGLShader {
+function attachShader(gl: WebGL2RenderingContext, program: WebGLProgram, type: GLenum, source: string): void {
   const shader = gl.createShader(type);
 
   if (shader === null) {
     throw new Error("Failed to create a WebGL shader");
   }
 
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
+  try {
+    gl.shaderSource(shader, source);
 
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    return shader;
+    gl.compileShader(shader);
+
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(shader);
+
+      throw new Error(`Failed to compile a WebGL shader: ${log}`);
+    }
+
+    gl.attachShader(program, shader);
+  } finally {
+    gl.deleteShader(shader);
   }
-
-  const log = gl.getShaderInfoLog(shader);
-
-  gl.deleteShader(shader);
-
-  throw new Error(`Failed to compile a WebGL shader: ${log}`);
 }
 
 function linkProgram(gl: WebGL2RenderingContext, fragmentSource: string): WebGLProgram {
-  const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
 
-  gl.attachShader(program, vertexShader);
-  gl.attachShader(program, fragmentShader);
-  gl.bindAttribLocation(program, POSITION_LOCATION, "aPosition");
-  gl.linkProgram(program);
-  gl.deleteShader(vertexShader);
-  gl.deleteShader(fragmentShader);
-
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    return program;
+  if (program === null) {
+    throw new Error("Failed to create a WebGL program");
   }
 
-  const log = gl.getProgramInfoLog(program);
+  try {
+    attachShader(gl, program, gl.VERTEX_SHADER, VERTEX_SHADER);
+    attachShader(gl, program, gl.FRAGMENT_SHADER, fragmentSource);
 
-  gl.deleteProgram(program);
+    gl.bindAttribLocation(program, POSITION_LOCATION, "aPosition");
 
-  throw new Error(`Failed to link the WebGL program: ${log}`);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(program);
+
+      throw new Error(`Failed to link the WebGL program: ${log}`);
+    }
+
+    return program;
+  } catch (error) {
+    gl.deleteProgram(program);
+
+    throw error;
+  }
 }
 
 export function createProgram<Uniform extends string>(
   gl: WebGL2RenderingContext,
   fragmentSource: string,
-  uniformNames: readonly Uniform[]
+  uniformNames: readonly Uniform[],
 ): Program<Uniform> {
-  const handle = linkProgram(gl, fragmentSource);
-  const uniforms = {} as Program<Uniform>["uniforms"];
+  const uniforms = {} as Record<Uniform, WebGLUniformLocation | null>;
+  let handle: WebGLProgram | null = null;
 
-  for (const name of uniformNames) {
-    uniforms[name] = gl.getUniformLocation(handle, name);
+  function activate(): Record<Uniform, WebGLUniformLocation | null> {
+    if (handle === null) {
+      handle = linkProgram(gl, fragmentSource);
+
+      for (const name of uniformNames) {
+        uniforms[name] = gl.getUniformLocation(handle, name);
+      }
+    }
+
+    gl.useProgram(handle);
+
+    return uniforms;
+  }
+
+  function destroy(): void {
+    if (handle !== null) {
+      gl.deleteProgram(handle);
+    }
   }
 
   return {
-    handle,
-    uniforms,
+    activate,
+    destroy,
   };
 }

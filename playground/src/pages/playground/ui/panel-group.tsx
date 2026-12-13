@@ -1,5 +1,4 @@
 import "./panel-group.css";
-
 import type { PropsWithChildren, ReactNode } from "react";
 
 type PanelGroupProps = PropsWithChildren<{

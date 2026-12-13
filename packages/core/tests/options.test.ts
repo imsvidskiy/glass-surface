@@ -41,3 +41,19 @@ test("resolveOptions keeps null", () => {
   expect(options.backdrop).toBeNull();
   expect(options.shape).toBeNull();
 });
+
+test("resolveOptions copies only supported keys and preserves falsy values", () => {
+  const input = {
+    blur: 0,
+    extra: "ignored",
+    refraction: false,
+  };
+
+  const options = resolveOptions(input);
+
+  expect(options).toEqual({
+    ...defaultOptions,
+    blur: 0,
+    refraction: false,
+  });
+});

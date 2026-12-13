@@ -1,15 +1,22 @@
-import type { GlassSurfaceInput } from "@imsvidskiy/glass-surface";
 import {
   createGlassSurfaceController,
   describeFilter,
   getSurfaceClasses,
   getSurfaceProperties,
+  type GlassSurfaceInput,
   resolveOptions,
   toFilterId,
 } from "@imsvidskiy/glass-surface";
 import { clsx } from "clsx";
-import type { CSSProperties, ReactNode } from "react";
-import { useCallback, useId, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { SurfaceFilter } from "./surface-filter";
 
 export type GlassSurfaceElement = "div" | "span";
@@ -32,14 +39,16 @@ export function GlassSurface({
   width = 200,
   ...input
 }: GlassSurfaceProps): ReactNode {
-  const [controller] = useState(() => {
-    return createGlassSurfaceController(input);
-  });
+  const [controller] = useState(() => createGlassSurfaceController(input));
 
   const filterId = toFilterId(useId());
+
   const state = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
 
   const options = resolveOptions(input);
+
+  const filter = describeFilter(filterId, options, state);
+
   const surfaceClassName = clsx(getSurfaceClasses(state), className);
 
   const surfaceStyle: CSSProperties = {
@@ -57,9 +66,8 @@ export function GlassSurface({
 
       return controller.mount(surface);
     },
-    [
-      controller,
-    ]
+
+    [controller],
   );
 
   useLayoutEffect(() => {
@@ -68,9 +76,9 @@ export function GlassSurface({
 
   return (
     <Element className={surfaceClassName} ref={handleSurface} style={surfaceStyle}>
-      <SurfaceFilter description={describeFilter(filterId, options, state)} />
+      {filter !== null ? <SurfaceFilter description={filter} /> : null}
 
-      <canvas className="glass-surface__canvas" />
+      <canvas aria-hidden="true" className="glass-surface__canvas" />
 
       <span aria-hidden="true" className="glass-surface__frame" />
 

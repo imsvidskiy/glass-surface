@@ -2,26 +2,22 @@ import type { GlassSurfaceOptions } from "../options";
 
 type ModeInput = {
   hasWebglFailed: boolean;
-  isSvgSupported: boolean;
   options: GlassSurfaceOptions;
+  supportsSvg: () => boolean;
 };
 
 export type GlassMode = "fallback" | "svg" | "webgl";
 
-function shouldUseWebgl({ hasWebglFailed, isSvgSupported, options }: ModeInput): boolean {
+function canUseWebgl({ hasWebglFailed, options }: ModeInput): boolean {
   if (options.backdrop === null) {
     return false;
   }
 
-  if (hasWebglFailed) {
+  if (options.renderer === "svg") {
     return false;
   }
 
-  if (options.renderer === "auto") {
-    return !isSvgSupported;
-  }
-
-  return options.renderer === "webgl";
+  return !hasWebglFailed;
 }
 
 export function resolveMode(input: ModeInput): GlassMode {
@@ -29,15 +25,15 @@ export function resolveMode(input: ModeInput): GlassMode {
     return "fallback";
   }
 
-  if (shouldUseWebgl(input)) {
+  if (!canUseWebgl(input)) {
+    return input.supportsSvg() ? "svg" : "fallback";
+  }
+
+  if (input.options.renderer === "webgl") {
     return "webgl";
   }
 
-  if (input.isSvgSupported) {
-    return "svg";
-  }
-
-  return "fallback";
+  return input.supportsSvg() ? "svg" : "webgl";
 }
 
 export function resolveRenderedMode(mode: GlassMode, displacementMap: string): GlassMode {

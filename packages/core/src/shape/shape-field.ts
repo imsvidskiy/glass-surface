@@ -1,8 +1,7 @@
 import { createCanvas, getContext2d } from "../lib/canvas";
 import { transformSquaredDistances, UNREACHED } from "../lib/distance-transform";
 import type { Rectangle, Size } from "../lib/geometry";
-import type { ObjectFitStyle } from "../lib/object-fit";
-import { fitObject } from "../lib/object-fit";
+import { fitObject, type ObjectFitStyle } from "../lib/object-fit";
 
 export type ShapeField = {
   box: Rectangle;
@@ -46,7 +45,7 @@ function readAlpha(image: HTMLImageElement, box: Rectangle, grid: Size, cellsPer
     box.x * cellsPerPixel,
     box.y * cellsPerPixel,
     box.width * cellsPerPixel,
-    box.height * cellsPerPixel
+    box.height * cellsPerPixel,
   );
 
   return context.getImageData(0, 0, grid.width, grid.height).data;
@@ -54,35 +53,38 @@ function readAlpha(image: HTMLImageElement, box: Rectangle, grid: Size, cellsPer
 
 export function measureShape(image: HTMLImageElement, size: Size, cellsPerPixel: number): ShapeField {
   const box = fitImage(image, size);
+
   const columns = Math.max(MINIMUM_CELLS, Math.round(size.width * cellsPerPixel));
   const rows = Math.max(MINIMUM_CELLS, Math.round(size.height * cellsPerPixel));
 
   const pixels = readAlpha(
     image,
     box,
+
     {
       height: rows,
       width: columns,
     },
-    cellsPerPixel
+
+    cellsPerPixel,
   );
 
   const distanceOutside = new Float32Array(columns * rows);
-  const distanceInside = new Float32Array(columns * rows);
   const depth = new Float32Array(columns * rows);
 
   for (let index = 0; index < depth.length; index += 1) {
     const edge = 0.5 - pixels[index * 4 + 3] / 255;
 
     distanceOutside[index] = edge >= 0.5 ? UNREACHED : Math.max(edge, 0) ** 2;
-    distanceInside[index] = edge <= -0.5 ? UNREACHED : Math.min(edge, 0) ** 2;
+
+    depth[index] = edge <= -0.5 ? UNREACHED : Math.min(edge, 0) ** 2;
   }
 
   transformSquaredDistances(distanceOutside, columns, rows);
-  transformSquaredDistances(distanceInside, columns, rows);
+  transformSquaredDistances(depth, columns, rows);
 
   for (let index = 0; index < depth.length; index += 1) {
-    depth[index] = (Math.sqrt(distanceInside[index]) - Math.sqrt(distanceOutside[index])) / cellsPerPixel;
+    depth[index] = (Math.sqrt(depth[index]) - Math.sqrt(distanceOutside[index])) / cellsPerPixel;
   }
 
   return {
