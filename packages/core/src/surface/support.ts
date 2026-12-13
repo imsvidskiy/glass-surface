@@ -17,7 +17,7 @@ export function canUseSvgBackdropFilter(): boolean {
     return false;
   }
 
-  if (!CSS.supports("backdrop-filter", "url(#filter)")) {
+  if (!globalThis.CSS?.supports("backdrop-filter", "url(#filter)")) {
     return false;
   }
 

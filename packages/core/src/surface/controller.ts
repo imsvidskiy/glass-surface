@@ -1,19 +1,23 @@
-import type { MapLayout } from "../displacement/displacement-map";
-import { createDisplacementMapper } from "../displacement/displacement-map";
-import type { Size } from "../lib/geometry";
-import { EMPTY_SIZE, isEmptySize, measureCornerRadius, measureElement } from "../lib/geometry";
+import { createDisplacementMapper, type MapLayout } from "../displacement/displacement-map";
+import { EMPTY_SIZE, haveSameSize, isEmptySize, measureCornerRadius, measureElement, type Size } from "../lib/geometry";
 import { haveSameValues, memoizeLatest } from "../lib/memoize";
-import type { GlassSurfaceInput, GlassSurfaceOptions } from "../options";
-import { resolveOptions } from "../options";
-import type { ShapeState } from "../shape/shape-tracer";
-import { createShapeTracer } from "../shape/shape-tracer";
-import type { WebglRenderer } from "../webgl/renderer";
-import { createWebglRenderer } from "../webgl/renderer";
-import type { GlassMode } from "./mode";
-import { resolveMode } from "./mode";
+import { type GlassSurfaceInput, type GlassSurfaceOptions, resolveOptions } from "../options";
+import { createShapeTracer, type ShapeState } from "../shape/shape-tracer";
+import { createWebglRenderer, type WebglRenderer } from "../webgl/renderer";
+import { type GlassMode, resolveMode } from "./mode";
 import { canUseSvgBackdropFilter } from "./support";
 
+type MapSource = {
+  canvas: HTMLCanvasElement;
+};
+
 type Listener = () => void;
+
+type MountedSurface = {
+  element: HTMLElement;
+  transparency: MediaQueryList | undefined;
+  unmount: () => void;
+};
 
 export type GlassSurfaceState = {
   readonly displacementMap: string;
@@ -32,46 +36,46 @@ export type GlassSurfaceController = {
 };
 
 const CANVAS_SELECTOR = ":scope > .glass-surface__canvas";
+const REDUCED_TRANSPARENCY = "(prefers-reduced-transparency: reduce)";
 
-function encodeMap({ canvas }: { canvas: HTMLCanvasElement }): string {
+function encodeMap({ canvas }: MapSource): string {
   return canvas.toDataURL();
 }
 
 function measureSize(element: HTMLElement, previous: Size): Size {
   const size = measureElement(element);
 
-  if (haveSameValues(size, previous)) {
+  if (haveSameSize(size, previous)) {
     return previous;
   }
 
   return size;
 }
 
-function measureParentRadius(element: HTMLElement | null): number {
-  if (element === null) {
+function measureParentRadius(surface: MountedSurface | null): number {
+  const parent = surface?.element.parentElement;
+
+  if (!parent) {
     return 0;
   }
 
-  const { parentElement } = element;
-
-  if (parentElement === null) {
-    return 0;
-  }
-
-  return measureCornerRadius(parentElement);
+  return measureCornerRadius(parent);
 }
 
 export function createGlassSurfaceController(input: GlassSurfaceInput = {}): GlassSurfaceController {
   const listeners = new Set<Listener>();
+
   const shapeTracer = createShapeTracer(updateState);
+
   const drawMap = createDisplacementMapper();
+
   const encodeLatestMap = memoizeLatest(encodeMap);
 
   let options = resolveOptions(input);
-  let element: HTMLElement | null = null;
+
+  let mounted: MountedSurface | null = null;
   let renderer: WebglRenderer | null = null;
   let map: HTMLCanvasElement | null = null;
-  let isSvgSupported = false;
   let hasWebglFailed = false;
 
   let state: GlassSurfaceState = {
@@ -109,10 +113,14 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
   }
 
   function getMode(): GlassMode {
+    if (mounted?.transparency?.matches) {
+      return "fallback";
+    }
+
     return resolveMode({
       hasWebglFailed,
-      isSvgSupported,
       options,
+      supportsSvg: canUseSvgBackdropFilter,
     });
   }
 
@@ -144,6 +152,7 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
 
   function destroyRenderer(): void {
     renderer?.destroy();
+
     renderer = null;
   }
 
@@ -173,7 +182,7 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
 
   function resolveRadius(): number {
     if (options.borderRadius === "inherit") {
-      return measureParentRadius(element);
+      return measureParentRadius(mounted);
     }
 
     return options.borderRadius;
@@ -185,7 +194,7 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
     }
 
     if (isEmptySize(layout.size)) {
-      return map;
+      return null;
     }
 
     return drawMap(options, layout);
@@ -206,23 +215,40 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
   }
 
   function refreshState(): boolean {
-    if (element === null) {
+    if (mounted === null) {
       return false;
     }
 
+    const { element } = mounted;
+
     const size = measureSize(element, state.size);
+
     const radius = resolveRadius();
-    const mode = syncRenderer(element);
+
+    let mode = syncRenderer(element);
+
     const shape = shapeTracer.trace(size);
 
-    map = resolveMap(mode, {
-      field: shape.field,
-      radius,
-      size,
-    });
+    let displacementMap = "";
+
+    try {
+      map = resolveMap(mode, {
+        field: shape.field,
+        radius,
+        size,
+      });
+
+      displacementMap = resolveMapUrl(mode);
+    } catch {
+      destroyRenderer();
+
+      map = null;
+
+      mode = "fallback";
+    }
 
     const next: GlassSurfaceState = {
-      displacementMap: resolveMapUrl(mode),
+      displacementMap,
       mode,
       radius,
       shape: shape.state,
@@ -251,29 +277,61 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
       return;
     }
 
+    if (nextOptions.backdrop !== options.backdrop) {
+      hasWebglFailed = false;
+    }
+
     options = nextOptions;
 
-    shapeTracer.load(options.shape);
-    refreshState();
+    if (mounted !== null) {
+      shapeTracer.load(options.shape);
+
+      refreshState();
+    }
+
     notifyListeners();
   }
 
   function mount(target: HTMLElement): () => void {
+    mounted?.unmount();
+
     const resizeObserver = new ResizeObserver(updateState);
 
-    element = target;
-    isSvgSupported = canUseSvgBackdropFilter();
+    const transparency = globalThis.matchMedia?.(REDUCED_TRANSPARENCY);
 
-    resizeObserver.observe(target);
-    shapeTracer.load(options.shape);
-    updateState();
+    function unmount(): void {
+      if (mounted?.unmount !== unmount) {
+        return;
+      }
 
-    return () => {
       resizeObserver.disconnect();
+
+      transparency?.removeEventListener("change", updateState);
+
+      shapeTracer.load(null);
+
       destroyRenderer();
 
-      element = null;
+      mounted = null;
+    }
+
+    mounted = {
+      element: target,
+      transparency,
+      unmount,
     };
+
+    hasWebglFailed = false;
+
+    resizeObserver.observe(target);
+
+    transparency?.addEventListener("change", updateState);
+
+    shapeTracer.load(options.shape);
+
+    updateState();
+
+    return unmount;
   }
 
   return {

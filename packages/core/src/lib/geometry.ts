@@ -8,6 +8,12 @@ export type Rectangle = Size & {
   y: number;
 };
 
+export type GridLine = {
+  length: number;
+  offset: number;
+  stride: number;
+};
+
 export const EMPTY_SIZE: Size = {
   height: 0,
   width: 0,
@@ -17,6 +23,14 @@ export function isEmptySize({ height, width }: Size): boolean {
   return width * height === 0;
 }
 
+export function haveSameSize(left: Size, right: Size): boolean {
+  if (left.width !== right.width) {
+    return false;
+  }
+
+  return left.height === right.height;
+}
+
 export function scaleSize({ height, width }: Size, scale: number): Size {
   return {
     height: Math.max(1, Math.round(height * scale)),
@@ -24,11 +38,11 @@ export function scaleSize({ height, width }: Size, scale: number): Size {
   };
 }
 
-export function parseLength(value: string, basis: number): number {
+export function parseLength(value: string, basis: number, fallback = 0): number {
   const length = Number.parseFloat(value);
 
-  if (Number.isNaN(length)) {
-    return 0;
+  if (!Number.isFinite(length)) {
+    return fallback;
   }
 
   if (value.endsWith("%")) {

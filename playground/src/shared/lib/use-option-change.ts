@@ -1,5 +1,4 @@
-import type { ChangeEvent } from "react";
-import { useCallback } from "react";
+import { type ChangeEvent, useCallback } from "react";
 
 export type OptionControlProps<Name extends string, Value extends string> = {
   label: string;
@@ -23,9 +22,7 @@ export function useOptionChange<Name extends string, Value extends string>({
 }: OptionChange<Name, Value>): OptionChangeHandler {
   return useCallback<OptionChangeHandler>(
     (event) => {
-      const selected = options.find((option) => {
-        return option === event.target.value;
-      });
+      const selected = options.find((option) => option === event.currentTarget.value);
 
       if (selected === undefined) {
         return;
@@ -33,10 +30,7 @@ export function useOptionChange<Name extends string, Value extends string>({
 
       onChange(selected, name);
     },
-    [
-      name,
-      onChange,
-      options,
-    ]
+
+    [name, onChange, options],
   );
 }

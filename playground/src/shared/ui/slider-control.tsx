@@ -1,16 +1,18 @@
 import "./control.css";
 import "./slider-control.css";
-import type { ChangeEvent, CSSProperties, ReactNode } from "react";
-import { useCallback } from "react";
+import { type ChangeEvent, type CSSProperties, type ReactNode, useCallback } from "react";
 
-type SliderControlProps<Name extends string> = {
+export type SliderDefinition<Name extends string> = {
   label: string;
   maximum: number;
   minimum: number;
   name: Name;
-  onChange: (value: number, name: Name) => void;
   step: number;
-  unit: string;
+  unit?: string;
+};
+
+type SliderControlProps<Name extends string> = SliderDefinition<Name> & {
+  onChange: (value: number, name: Name) => void;
   value: number;
 };
 
@@ -31,30 +33,30 @@ export function SliderControl<Name extends string>({
   name,
   onChange,
   step,
-  unit,
+  unit = "",
   value,
 }: SliderControlProps<Name>): ReactNode {
   const style: SliderControlStyle = {
     "--fill": `${((value - minimum) / (maximum - minimum)) * 100}%`,
   };
 
+  const formattedValue = formatValue(value, step, unit);
+
   const handleChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      onChange(event.target.valueAsNumber, name);
-    },
-    [
-      name,
-      onChange,
-    ]
+    (event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.valueAsNumber, name),
+    [name, onChange],
   );
 
   return (
     <label className="control slider-control" style={style}>
       <span className="control__label">{label}</span>
 
-      <span className="slider-control__value">{formatValue(value, step, unit)}</span>
+      <span aria-hidden="true" className="slider-control__value">
+        {formattedValue}
+      </span>
 
       <input
+        aria-valuetext={formattedValue}
         className="slider-control__range"
         max={maximum}
         min={minimum}

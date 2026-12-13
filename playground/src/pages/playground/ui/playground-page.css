@@ -4,6 +4,15 @@
   max-width: 1180px;
   padding: 16px 16px 40px;
   margin-inline: auto;
+
+  @media (width >= 1024px) {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-auto-flow: column;
+    max-width: 1680px;
+    height: 100dvh;
+    padding: 16px;
+  }
 }
 
 .playground-page__toolbar {
@@ -18,37 +27,24 @@
   align-items: center;
   height: 40px;
   padding: 0 12px;
-
   font-size: 0.82rem;
   color: var(--text);
   text-decoration: none;
-
   background: var(--control);
   border-radius: 10px;
-}
 
-.playground-page__link:hover {
-  background: var(--control-hover);
-}
+  &:hover {
+    background: var(--control-hover);
+  }
 
-.playground-page__link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
 }
 
 .playground-page__link-icon {
   width: 16px;
   height: 16px;
   fill: currentcolor;
-}
-
-@media (min-width: 1024px) {
-  .playground-page {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr) 380px;
-    grid-auto-flow: column;
-    max-width: 1680px;
-    height: 100dvh;
-    padding: 16px;
-  }
 }

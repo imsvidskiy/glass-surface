@@ -4,34 +4,31 @@
   "version": "3.4.0",
   "description": "Refractive liquid glass React component",
   "keywords": [
-    "react",
-    "glass",
-    "liquid-glass",
-    "glassmorphism",
     "backdrop-filter",
+    "glass",
+    "glassmorphism",
+    "liquid-glass",
+    "react",
     "webgl"
   ],
   "homepage": "https://github.com/imsvidskiy/glass-surface/tree/main/packages/react#readme",
   "bugs": "https://github.com/imsvidskiy/glass-surface/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/imsvidskiy/glass-surface.git",
-    "directory": "packages/react"
-  },
   "license": "MIT",
   "author": "Vlad Svidskiy (https://github.com/imsvidskiy)",
-  "sideEffects": [
-    "**/*.css"
+  "files": [
+    "dist"
   ],
-  "type": "module",
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json",
     "./style.css": "./dist/style.css"
   },
-  "files": [
-    "dist"
-  ],
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imsvidskiy/glass-surface.git",
+    "directory": "packages/react"
+  },
   "scripts": {
     "typecheck": "tsc"
   },
@@ -41,12 +38,16 @@
   },
   "devDependencies": {
     "@types/react": "catalog:",
-    "react": "catalog:"
+    "react": "catalog:",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.0.0"
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

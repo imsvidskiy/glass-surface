@@ -12,10 +12,12 @@ const READY_SHAPE: ShapeState = {
       x: 40,
       y: 10,
     },
+
     glowMask: "data:image/png;base64,glow",
     lineMask: "data:image/png;base64,line",
     source: 'https://example.com/a "star".svg',
   },
+
   status: "ready",
 };
 
@@ -25,6 +27,7 @@ function createState(mode: GlassSurfaceState["mode"], shape: ShapeState): GlassS
     mode,
     radius: 20,
     shape,
+
     size: {
       height: 80,
       width: 200,
@@ -43,10 +46,7 @@ test("getSurfaceClasses names the mode", () => {
     status: "none",
   });
 
-  expect(getSurfaceClasses(state)).toEqual([
-    "glass-surface",
-    "glass-surface--webgl",
-  ]);
+  expect(getSurfaceClasses(state)).toEqual(["glass-surface", "glass-surface--webgl"]);
 });
 
 test("getSurfaceClasses names the fallback until the SVG filter has its displacement map", () => {
@@ -54,13 +54,11 @@ test("getSurfaceClasses names the fallback until the SVG filter has its displace
     ...createState("svg", {
       status: "none",
     }),
+
     displacementMap: "",
   };
 
-  expect(getSurfaceClasses(state)).toEqual([
-    "glass-surface",
-    "glass-surface--fallback",
-  ]);
+  expect(getSurfaceClasses(state)).toEqual(["glass-surface", "glass-surface--fallback"]);
 });
 
 test("getSurfaceClasses hides the surface while its shape loads", () => {
@@ -68,21 +66,13 @@ test("getSurfaceClasses hides the surface while its shape loads", () => {
     status: "loading",
   });
 
-  expect(getSurfaceClasses(state)).toEqual([
-    "glass-surface",
-    "glass-surface--svg",
-    "glass-surface--pending",
-  ]);
+  expect(getSurfaceClasses(state)).toEqual(["glass-surface", "glass-surface--svg", "glass-surface--pending"]);
 });
 
 test("getSurfaceClasses marks a surface with a traced shape", () => {
   const state = createState("fallback", READY_SHAPE);
 
-  expect(getSurfaceClasses(state)).toEqual([
-    "glass-surface",
-    "glass-surface--fallback",
-    "glass-surface--shaped",
-  ]);
+  expect(getSurfaceClasses(state)).toEqual(["glass-surface", "glass-surface--fallback", "glass-surface--shaped"]);
 });
 
 test("getSurfaceProperties carries the options and the radius that the stylesheet reads", () => {
@@ -97,6 +87,7 @@ test("getSurfaceProperties carries the options and the radius that the styleshee
     ...createState("svg", {
       status: "failed",
     }),
+
     radius: 32,
   };
 
@@ -118,6 +109,7 @@ test("getSurfaceProperties takes the radius from the state for an inherited radi
     ...createState("svg", {
       status: "none",
     }),
+
     radius: 12.5,
   };
 

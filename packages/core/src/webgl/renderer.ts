@@ -1,9 +1,7 @@
 import { haveSameValues } from "../lib/memoize";
 import type { GlassSurfaceOptions } from "../options";
-import type { BackdropVersion } from "./backdrop";
-import { readBackdropVersion, resolveBackdrop } from "./backdrop";
-import type { Frame } from "./frame";
-import { measureFrame } from "./frame";
+import { type BackdropVersion, readBackdropVersion } from "./backdrop";
+import { type Frame, measureFrame } from "./frame";
 import { createPainter } from "./painter";
 
 type Drawing = Frame & {
@@ -24,7 +22,7 @@ export type WebglRenderer = {
   destroy: () => void;
 };
 
-function isLatest<Value extends object>(latest: Value | null, next: Value): boolean {
+function isLatest(latest: Drawing | null, next: Drawing): boolean {
   if (latest === null) {
     return false;
   }
@@ -40,16 +38,19 @@ export function createWebglRenderer({
   readOptions,
 }: RendererSource): WebglRenderer {
   const painter = createPainter(canvas);
-  const lifetime = new AbortController();
-  const visibilityObserver = new IntersectionObserver(handleIntersection);
 
-  let backdrop: BackdropVersion | null = null;
-  let map: HTMLCanvasElement | null = null;
+  const lifetime = new AbortController();
+
+  let visibilityObserver: IntersectionObserver | undefined;
   let drawn: Drawing | null = null;
-  let frameRequest = 0;
+  let frameRequest: number | null = null;
   let isVisible = true;
 
   function isRunning(): boolean {
+    if (lifetime.signal.aborted) {
+      return false;
+    }
+
     if (document.hidden) {
       return false;
     }
@@ -58,7 +59,7 @@ export function createWebglRenderer({
   }
 
   function scheduleFrame(): void {
-    if (frameRequest !== 0) {
+    if (frameRequest !== null) {
       return;
     }
 
@@ -67,56 +68,40 @@ export function createWebglRenderer({
     }
   }
 
-  function uploadBackdrop(version: BackdropVersion | null): void {
-    if (version === null) {
+  function clearDrawing(): void {
+    if (drawn === null) {
       return;
     }
 
-    if (isLatest(backdrop, version)) {
-      return;
-    }
+    painter.clear();
 
-    painter.uploadBackdrop(version.element);
-
-    backdrop = version;
-  }
-
-  function uploadMap(next: HTMLCanvasElement | null): void {
-    if (next === null) {
-      return;
-    }
-
-    if (next === map) {
-      return;
-    }
-
-    painter.uploadMap(next);
-
-    map = next;
+    drawn = null;
   }
 
   function renderSurface(): void {
     const options = readOptions();
-    const backdropElement = resolveBackdrop(options.backdrop);
 
-    if (backdropElement === null) {
-      return;
-    }
-
-    uploadBackdrop(readBackdropVersion(backdropElement));
-    uploadMap(readMap());
+    const backdrop = readBackdropVersion(options.backdrop, drawn?.backdrop);
 
     if (backdrop === null) {
+      clearDrawing();
+
       return;
     }
+
+    const map = readMap();
 
     if (map === null) {
+      clearDrawing();
+
       return;
     }
 
-    const frame = measureFrame(element, backdropElement);
+    const frame = measureFrame(element, backdrop);
 
     if (frame === null) {
+      clearDrawing();
+
       return;
     }
 
@@ -131,53 +116,92 @@ export function createWebglRenderer({
       return;
     }
 
+    if (backdrop !== drawn?.backdrop) {
+      painter.uploadBackdrop(backdrop);
+    }
+
+    if (map !== drawn?.map) {
+      painter.uploadMap(map);
+    }
+
     painter.paint(frame, options);
 
     drawn = drawing;
   }
 
   function renderFrame(): void {
-    frameRequest = 0;
+    frameRequest = null;
 
     if (!isRunning()) {
       return;
     }
 
-    frameRequest = requestAnimationFrame(renderFrame);
-
     try {
       renderSurface();
     } catch {
-      onFailure();
-    }
-  }
+      handleFailure();
 
-  function handleIntersection(entries: IntersectionObserverEntry[]): void {
-    isVisible = entries.some((entry) => {
-      return entry.isIntersecting;
-    });
+      return;
+    }
 
     scheduleFrame();
   }
 
+  function handleIntersection(entries: IntersectionObserverEntry[]): void {
+    const latest = entries.at(-1);
+
+    if (latest === undefined) {
+      return;
+    }
+
+    isVisible = latest.isIntersecting;
+
+    scheduleFrame();
+  }
+
+  function handleFailure(): void {
+    destroy();
+
+    onFailure();
+  }
+
   function destroy(): void {
+    if (lifetime.signal.aborted) {
+      return;
+    }
+
     lifetime.abort();
-    cancelAnimationFrame(frameRequest);
-    visibilityObserver.disconnect();
+
+    if (frameRequest !== null) {
+      cancelAnimationFrame(frameRequest);
+    }
+
+    visibilityObserver?.disconnect();
+
+    clearDrawing();
+
     painter.destroy();
   }
 
-  visibilityObserver.observe(element);
+  try {
+    visibilityObserver = new IntersectionObserver(handleIntersection);
 
-  document.addEventListener("visibilitychange", scheduleFrame, {
-    signal: lifetime.signal,
-  });
+    visibilityObserver.observe(element);
 
-  canvas.addEventListener("webglcontextlost", onFailure, {
-    signal: lifetime.signal,
-  });
+    document.addEventListener("visibilitychange", scheduleFrame, {
+      signal: lifetime.signal,
+    });
 
-  scheduleFrame();
+    canvas.addEventListener("webglcontextlost", handleFailure, {
+      signal: lifetime.signal,
+    });
+
+    scheduleFrame();
+  } catch (error) {
+    destroy();
+
+    throw error;
+  }
 
   return {
     destroy,

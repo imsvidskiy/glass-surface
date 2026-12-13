@@ -2,34 +2,32 @@
   width: 34px;
   height: 20px;
   margin: 0;
-
   appearance: none;
   cursor: pointer;
   background: var(--line);
   border-radius: 999px;
   transition: background 0.2s;
-}
 
-.toggle-control__switch::before {
-  display: block;
-  width: 16px;
-  height: 16px;
-  margin: 2px;
+  &::before {
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 2px;
+    content: "";
+    background: var(--text);
+    border-radius: 50%;
+    transition: translate 0.2s;
+  }
 
-  content: "";
-  background: var(--text);
-  border-radius: 50%;
-  transition: translate 0.2s;
-}
+  &:checked {
+    background: var(--accent);
+  }
 
-.toggle-control__switch:checked {
-  background: var(--accent);
-}
+  &:checked::before {
+    translate: 14px;
+  }
 
-.toggle-control__switch:checked::before {
-  translate: 14px;
-}
-
-.toggle-control__switch:focus {
-  outline: none;
+  &:focus {
+    outline: none;
+  }
 }

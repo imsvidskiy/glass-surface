@@ -28,3 +28,12 @@ test("blurGrid spreads a peak evenly around its cell", () => {
   expect(grid[center - COLUMNS]).toBeCloseTo(grid[center + COLUMNS], 6);
   expect(grid[center - 1]).toBeCloseTo(grid[center - COLUMNS], 6);
 });
+
+test("blurGrid extends the edge cells when the window exceeds the grid", () => {
+  const grid = new Float32Array([0, 1]);
+
+  blurGrid(grid, 2, 1, 2);
+
+  expect(grid[0]).toBeCloseTo(62 / 125, 6);
+  expect(grid[1]).toBeCloseTo(63 / 125, 6);
+});

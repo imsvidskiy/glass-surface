@@ -11,7 +11,7 @@ export function createCanvas({ height, width }: Size): HTMLCanvasElement {
 
 export function getContext2d(
   canvas: HTMLCanvasElement,
-  settings?: CanvasRenderingContext2DSettings
+  settings?: CanvasRenderingContext2DSettings,
 ): CanvasRenderingContext2D {
   const context = canvas.getContext("2d", settings);
 
@@ -24,10 +24,13 @@ export function getContext2d(
 
 export function renderPixels(size: Size, fill: (pixels: Uint8ClampedArray) => void): HTMLCanvasElement {
   const canvas = createCanvas(size);
+
   const context = getContext2d(canvas);
+
   const image = context.createImageData(size.width, size.height);
 
   fill(image.data);
+
   context.putImageData(image, 0, 0);
 
   return canvas;

@@ -10,17 +10,7 @@ function readRendererName(context: WebGLRenderingContext): string {
   return String(context.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
 }
 
-function releaseContext(context: WebGLRenderingContext): void {
-  const loseContext = context.getExtension("WEBGL_lose_context");
-
-  if (loseContext === null) {
-    return;
-  }
-
-  loseContext.loseContext();
-}
-
-export function readGpuRenderer(): string | null {
+function probeRenderer(): string | null {
   const canvas = document.createElement("canvas");
 
   const context = canvas.getContext("webgl", {
@@ -31,11 +21,19 @@ export function readGpuRenderer(): string | null {
     return null;
   }
 
-  const renderer = readRendererName(context);
+  try {
+    return readRendererName(context);
+  } finally {
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+}
 
-  releaseContext(context);
-
-  return renderer;
+export function readGpuRenderer(): string | null {
+  try {
+    return probeRenderer();
+  } catch {
+    return null;
+  }
 }
 
 export function isSoftwareRenderer(renderer: string | null): boolean {

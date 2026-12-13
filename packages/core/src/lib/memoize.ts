@@ -4,16 +4,40 @@ type Memo<Input, Output> = {
 };
 
 export function haveSameValues<Value extends object>(left: Value, right: Value): boolean {
-  const keys = Object.keys(left) as (keyof Value)[];
+  if (left === right) {
+    return true;
+  }
 
-  return keys.every((key) => {
-    return Object.is(left[key], right[key]);
-  });
+  let keyCount = 0;
+
+  for (const key in left) {
+    if (!Object.hasOwn(left, key)) {
+      continue;
+    }
+
+    if (!Object.hasOwn(right, key)) {
+      return false;
+    }
+
+    if (!Object.is(left[key], right[key])) {
+      return false;
+    }
+
+    keyCount += 1;
+  }
+
+  for (const key in right) {
+    if (Object.hasOwn(right, key)) {
+      keyCount -= 1;
+    }
+  }
+
+  return keyCount === 0;
 }
 
 function isFresh<Input extends object, Output>(
   memo: Memo<Input, Output> | null,
-  input: Input
+  input: Input,
 ): memo is Memo<Input, Output> {
   if (memo === null) {
     return false;
@@ -23,7 +47,7 @@ function isFresh<Input extends object, Output>(
 }
 
 export function memoizeLatest<Input extends object, Output>(
-  create: (input: Input) => Output
+  create: (input: Input) => Output,
 ): (input: Input) => Output {
   let latest: Memo<Input, Output> | null = null;
 

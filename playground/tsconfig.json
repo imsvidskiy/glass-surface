@@ -3,27 +3,13 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@imsvidskiy/glass-surface": [
-        "../packages/core/src/index.ts"
-      ],
-      "@imsvidskiy/glass-surface-react": [
-        "../packages/react/src/index.ts"
-      ],
-      "@imsvidskiy/glass-surface-react/style.css": [
-        "../packages/core/src/style.css"
-      ]
+      "@/*": ["./src/*"],
+      "@imsvidskiy/glass-surface": ["../packages/core/src/index.ts"],
+      "@imsvidskiy/glass-surface-react": ["../packages/react/src/index.ts"],
+      "@imsvidskiy/glass-surface-react/style.css": ["../packages/core/src/style.css"]
     },
-    "types": [
-      "vite/client"
-    ]
+    "types": ["vite/client"]
   },
   "extends": "../tsconfig.base.json",
-  "include": [
-    "src",
-    "cloudflare.config.ts",
-    "vite.config.ts"
-  ]
+  "include": ["src", "cloudflare.config.ts", "vite.config.ts"]
 }

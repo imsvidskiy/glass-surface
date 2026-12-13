@@ -76,13 +76,24 @@ export const defaultOptions: Readonly<GlassSurfaceOptions> = {
   yChannel: "G",
 };
 
+const OPTION_KEYS = Object.keys(defaultOptions) as (keyof GlassSurfaceOptions)[];
+
 export function resolveOptions(input: GlassSurfaceInput): GlassSurfaceOptions {
-  const defined = Object.entries(input).filter(([, value]) => {
-    return value !== undefined;
+  const options = {
+    ...defaultOptions,
+  };
+
+  OPTION_KEYS.forEach(<Key extends keyof GlassSurfaceOptions>(key: Key) => {
+    if (!Object.hasOwn(input, key)) {
+      return;
+    }
+
+    const value = input[key];
+
+    if (value !== undefined) {
+      options[key] = value;
+    }
   });
 
-  return {
-    ...defaultOptions,
-    ...Object.fromEntries(defined),
-  };
+  return options;
 }

@@ -1,11 +1,7 @@
 import "./control.css";
 import "./segmented-control.css";
-import type { ReactNode } from "react";
-import { useId } from "react";
-import type { OptionControlProps } from "@/shared/lib/use-option-change";
-import { useOptionChange } from "@/shared/lib/use-option-change";
-
-type SegmentedControlProps<Name extends string, Value extends string> = OptionControlProps<Name, Value>;
+import { type ReactNode, useId } from "react";
+import { type OptionControlProps, useOptionChange } from "@/shared/lib/use-option-change";
 
 export function SegmentedControl<Name extends string, Value extends string>({
   label,
@@ -13,7 +9,7 @@ export function SegmentedControl<Name extends string, Value extends string>({
   onChange,
   options,
   value,
-}: SegmentedControlProps<Name, Value>): ReactNode {
+}: OptionControlProps<Name, Value>): ReactNode {
   const labelId = useId();
 
   const handleChange = useOptionChange({
@@ -29,22 +25,20 @@ export function SegmentedControl<Name extends string, Value extends string>({
       </span>
 
       <span className="segmented-control__options">
-        {options.map((option) => {
-          return (
-            <label className="segmented-control__option" key={option}>
-              <input
-                checked={option === value}
-                className="segmented-control__input"
-                name={name}
-                onChange={handleChange}
-                type="radio"
-                value={option}
-              />
+        {options.map((option) => (
+          <label className="segmented-control__option" key={option}>
+            <input
+              checked={option === value}
+              className="segmented-control__input"
+              name={name}
+              onChange={handleChange}
+              type="radio"
+              value={option}
+            />
 
-              {option}
-            </label>
-          );
-        })}
+            {option}
+          </label>
+        ))}
       </span>
     </div>
   );

@@ -1,8 +1,12 @@
 import type { GlassSurfaceInput } from "../options";
 import { createGlassSurfaceController } from "./controller";
-import type { FilterDescription, FilterPrimitive, SvgAttributes } from "./filter";
-import { describeFilter } from "./filter";
-import { getSurfaceClasses, getSurfaceProperties, toFilterId } from "./styles";
+import { describeFilter, type FilterDescription, type FilterPrimitive, type SvgAttributes } from "./filter";
+import { getSurfaceClasses, getSurfaceProperties, type SurfaceProperties, toFilterId } from "./styles";
+
+type InlineProperty = {
+  priority: string;
+  value: string;
+};
 
 export type GlassSurfaceInstance = {
   destroy: () => void;
@@ -11,11 +15,7 @@ export type GlassSurfaceInstance = {
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
-const DECORATIONS = [
-  "frame",
-  "glow",
-  "line",
-];
+const DECORATIONS = ["frame", "glow", "line"];
 
 let instanceCount = 0;
 
@@ -72,7 +72,7 @@ function renderFilter(root: SVGElement, description: FilterDescription | null): 
   const filter = root.firstElementChild;
 
   if (description === null) {
-    root.replaceChildren();
+    filter?.remove();
 
     return;
   }
@@ -94,17 +94,58 @@ function createPart(tag: "canvas" | "div" | "span", name: string): HTMLElement {
   return part;
 }
 
-function createDecoration(name: string): HTMLElement {
-  const decoration = createPart("span", name);
+function syncClasses(element: HTMLElement, added: Set<string>, classes: string[]): void {
+  for (const name of added) {
+    if (!classes.includes(name)) {
+      element.classList.remove(name);
 
-  decoration.ariaHidden = "true";
+      added.delete(name);
+    }
+  }
 
-  return decoration;
+  for (const name of classes) {
+    if (!element.classList.contains(name)) {
+      element.classList.add(name);
+
+      added.add(name);
+    }
+  }
+}
+
+function syncProperties(
+  style: CSSStyleDeclaration,
+  originals: Map<string, InlineProperty>,
+  properties: SurfaceProperties,
+): void {
+  for (const [name, original] of originals) {
+    if (!Object.hasOwn(properties, name)) {
+      style.setProperty(name, original.value, original.priority);
+
+      originals.delete(name);
+    }
+  }
+
+  for (const [name, value] of Object.entries(properties)) {
+    const current = style.getPropertyValue(name);
+
+    if (!originals.has(name)) {
+      originals.set(name, {
+        priority: style.getPropertyPriority(name),
+        value: current,
+      });
+    }
+
+    if (current !== value) {
+      style.setProperty(name, value);
+    }
+  }
 }
 
 export function createGlassSurface(element: HTMLElement, input: GlassSurfaceInput = {}): GlassSurfaceInstance {
   const filterId = createFilterId();
+
   const controller = createGlassSurfaceController(input);
+
   const canvas = createPart("canvas", "canvas");
   const content = createPart("div", "content");
 
@@ -113,39 +154,30 @@ export function createGlassSurface(element: HTMLElement, input: GlassSurfaceInpu
     class: "glass-surface__filter",
   });
 
-  let currentInput = input;
-  let appliedClasses: string[] = [];
-  let appliedProperties: string[] = [];
+  const decorations = [canvas, ...DECORATIONS.map((name) => createPart("span", name))];
 
-  function clearSurface(): void {
-    element.classList.remove(...appliedClasses);
-
-    for (const name of appliedProperties) {
-      element.style.removeProperty(name);
-    }
-  }
+  const addedClasses = new Set<string>();
+  const originalProperties = new Map<string, InlineProperty>();
+  let isDestroyed = false;
 
   function renderSurface(): void {
     const options = controller.getOptions();
     const state = controller.getState();
-    const properties = getSurfaceProperties(filterId, options, state);
 
-    clearSurface();
+    syncClasses(element, addedClasses, getSurfaceClasses(state));
 
-    appliedClasses = getSurfaceClasses(state);
-    appliedProperties = Object.keys(properties);
-
-    element.classList.add(...appliedClasses);
-
-    for (const [name, value] of Object.entries(properties)) {
-      element.style.setProperty(name, value);
-    }
+    syncProperties(element.style, originalProperties, getSurfaceProperties(filterId, options, state));
 
     renderFilter(filterRoot, describeFilter(filterId, options, state));
   }
 
+  for (const decoration of decorations) {
+    decoration.ariaHidden = "true";
+  }
+
   content.append(...element.childNodes);
-  element.append(filterRoot, canvas, ...DECORATIONS.map(createDecoration), content);
+
+  element.append(filterRoot, ...decorations, content);
 
   const unmount = controller.mount(element);
   const unsubscribe = controller.subscribe(renderSurface);
@@ -153,20 +185,38 @@ export function createGlassSurface(element: HTMLElement, input: GlassSurfaceInpu
   renderSurface();
 
   function destroy(): void {
-    unmount();
-    unsubscribe();
-    clearSurface();
+    if (isDestroyed) {
+      return;
+    }
 
-    element.replaceChildren(...content.childNodes);
+    isDestroyed = true;
+
+    unmount();
+
+    unsubscribe();
+
+    syncClasses(element, addedClasses, []);
+
+    syncProperties(element.style, originalProperties, {});
+
+    filterRoot.remove();
+
+    for (const decoration of decorations) {
+      decoration.remove();
+    }
+
+    content.replaceWith(...content.childNodes);
   }
 
   function update(nextInput: GlassSurfaceInput): void {
-    currentInput = {
-      ...currentInput,
-      ...nextInput,
-    };
+    if (isDestroyed) {
+      return;
+    }
 
-    controller.setOptions(currentInput);
+    controller.setOptions({
+      ...controller.getOptions(),
+      ...nextInput,
+    });
   }
 
   return {

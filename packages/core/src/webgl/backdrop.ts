@@ -1,8 +1,9 @@
-import type { Rectangle, Size } from "../lib/geometry";
+import { isEmptySize, type Rectangle, type Size } from "../lib/geometry";
+import { haveSameValues } from "../lib/memoize";
 import { fitObject } from "../lib/object-fit";
 import type { Backdrop, BackdropElement } from "../options";
 
-export type BackdropVersion = {
+export type BackdropVersion = Size & {
   element: BackdropElement;
   source: string;
   time: number;
@@ -13,30 +14,30 @@ function readImageVersion(image: HTMLImageElement): BackdropVersion | null {
     return null;
   }
 
-  if (image.naturalWidth === 0) {
-    return null;
-  }
-
   return {
     element: image,
+    height: image.naturalHeight,
     source: image.currentSrc,
     time: 0,
+    width: image.naturalWidth,
   };
 }
 
 function readVideoVersion(video: HTMLVideoElement): BackdropVersion | null {
-  if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+  if (video.readyState < video.HAVE_CURRENT_DATA) {
     return null;
   }
 
   return {
     element: video,
+    height: video.videoHeight,
     source: video.currentSrc,
     time: video.currentTime,
+    width: video.videoWidth,
   };
 }
 
-export function resolveBackdrop(backdrop: Backdrop | null): BackdropElement | null {
+function resolveBackdrop(backdrop: Backdrop | null): BackdropElement | null {
   if (backdrop === null) {
     return null;
   }
@@ -48,43 +49,46 @@ export function resolveBackdrop(backdrop: Backdrop | null): BackdropElement | nu
   return backdrop;
 }
 
-export function getSourceSize(source: BackdropElement): Size {
-  if (source instanceof HTMLImageElement) {
+export function readBackdropVersion(backdrop: Backdrop | null, previous?: BackdropVersion): BackdropVersion | null {
+  const element = resolveBackdrop(backdrop);
+
+  if (element === null) {
+    return null;
+  }
+
+  if (element instanceof HTMLCanvasElement) {
+    if (isEmptySize(element)) {
+      return null;
+    }
+
     return {
-      height: source.naturalHeight,
-      width: source.naturalWidth,
+      element,
+      height: element.height,
+      source: "",
+      time: 0,
+      width: element.width,
     };
   }
 
-  if (source instanceof HTMLVideoElement) {
-    return {
-      height: source.videoHeight,
-      width: source.videoWidth,
-    };
+  const version = element instanceof HTMLImageElement ? readImageVersion(element) : readVideoVersion(element);
+
+  if (version === null) {
+    return null;
   }
 
-  return {
-    height: source.height,
-    width: source.width,
-  };
+  if (isEmptySize(version)) {
+    return null;
+  }
+
+  if (previous === undefined) {
+    return version;
+  }
+
+  return haveSameValues(previous, version) ? previous : version;
 }
 
-export function readBackdropVersion(source: BackdropElement): BackdropVersion | null {
-  if (source instanceof HTMLImageElement) {
-    return readImageVersion(source);
-  }
+export function getContentBox(backdrop: BackdropVersion): Rectangle {
+  const { element } = backdrop;
 
-  if (source instanceof HTMLVideoElement) {
-    return readVideoVersion(source);
-  }
-
-  return {
-    element: source,
-    source: "",
-    time: performance.now(),
-  };
-}
-
-export function getContentBox(source: BackdropElement): Rectangle {
-  return fitObject(source.getBoundingClientRect(), getSourceSize(source), getComputedStyle(source));
+  return fitObject(element.getBoundingClientRect(), backdrop, getComputedStyle(element));
 }

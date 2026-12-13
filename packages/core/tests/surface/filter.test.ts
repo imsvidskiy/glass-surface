@@ -7,9 +7,11 @@ const STATE: GlassSurfaceState = {
   displacementMap: "data:image/png;base64,map",
   mode: "svg",
   radius: 20,
+
   shape: {
     status: "none",
   },
+
   size: {
     height: 80,
     width: 200,
@@ -38,6 +40,7 @@ test("describeFilter returns null for a surface that has no size yet", () => {
   const state: GlassSurfaceState = {
     ...STATE,
     displacementMap: "",
+
     size: {
       height: 0,
       width: 0,
@@ -77,6 +80,7 @@ test("describeFilter stretches the displacement map over the surface", () => {
       x: 0,
       y: 0,
     },
+
     result: "map",
     tag: "feImage",
   });
@@ -108,9 +112,11 @@ test("describeFilter displaces every color channel by its own scale", () => {
         xChannelSelector: "B",
         yChannelSelector: "A",
       },
+
       result: "red-displaced",
       tag: "feDisplacementMap",
     },
+
     {
       attributes: {
         in: "SourceGraphic",
@@ -119,9 +125,11 @@ test("describeFilter displaces every color channel by its own scale", () => {
         xChannelSelector: "B",
         yChannelSelector: "A",
       },
+
       result: "green-displaced",
       tag: "feDisplacementMap",
     },
+
     {
       attributes: {
         in: "SourceGraphic",
@@ -130,6 +138,7 @@ test("describeFilter displaces every color channel by its own scale", () => {
         xChannelSelector: "B",
         yChannelSelector: "A",
       },
+
       result: "blue-displaced",
       tag: "feDisplacementMap",
     },
@@ -155,4 +164,16 @@ test("describeFilter names every primitive once and ends with the blur", () => {
     "refracted",
     "output",
   ]);
+});
+
+test("describeFilter clamps negative blur in both the filter region and final pass", () => {
+  const options = {
+    ...defaultOptions,
+    displace: -1,
+  };
+
+  const filter = describeFilter("glass", options, STATE);
+
+  expect(filter?.attributes).toMatchObject(STATE.size);
+  expect(filter?.primitives.at(-1)?.attributes["stdDeviation"]).toBe(0);
 });

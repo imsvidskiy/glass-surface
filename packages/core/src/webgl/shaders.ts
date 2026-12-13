@@ -15,18 +15,9 @@ export const REFRACTION_UNIFORMS = [
   "uVerticalChannel",
 ] as const;
 
-export const BLUR_UNIFORMS = [
-  "uDirection",
-  "uRadius",
-  "uSigma",
-  "uSource",
-  "uTargetSize",
-] as const;
+export const BLUR_UNIFORMS = ["uDirection", "uRadius", "uSigma", "uSource", "uTargetSize"] as const;
 
-export const COPY_UNIFORMS = [
-  "uSource",
-  "uTargetSize",
-] as const;
+export const COPY_UNIFORMS = ["uSource", "uTargetSize"] as const;
 
 export const VERTEX_SHADER = `#version 300 es
 in vec2 aPosition;

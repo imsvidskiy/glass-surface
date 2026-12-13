@@ -117,3 +117,17 @@ test("fitObject places the object by a length", () => {
     y: 28,
   });
 });
+
+test("fitObject centers the vertical axis when only the horizontal position is set", () => {
+  const box = fitObject(BOUNDS, SMALL, {
+    objectFit: "none",
+    objectPosition: "25%",
+  });
+
+  expect(box).toEqual({
+    height: 50,
+    width: 100,
+    x: 85,
+    y: 45,
+  });
+});

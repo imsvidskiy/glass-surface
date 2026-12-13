@@ -1,26 +1,26 @@
-/* biome-ignore-all lint/suspicious/useBaseline: backdrop filters and light-dark degrade to a plain tinted surface where unsupported, and a browser without prefers-reduced-transparency keeps the glass */
-
 .glass-surface {
-  --glass-tint: light-dark(
-    rgb(255 255 255 / var(--glass-frost)),
-    rgb(0 0 0 / var(--glass-frost))
-  );
+  --glass-tint: light-dark(rgb(255 255 255 / var(--glass-frost)), rgb(0 0 0 / var(--glass-frost)));
   --glass-line-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.35));
   --glass-glow-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+
   --glass-bevel:
-    inset 0 0 2px 1px var(--glass-line-color),
-    inset 0 0 10px 4px var(--glass-glow-color),
+    inset 0 0 2px 1px var(--glass-line-color), inset 0 0 10px 4px var(--glass-glow-color),
     inset 0 4px 16px rgb(17 17 26 / 0.05);
-  --glass-depth:
-    0 4px 16px rgb(17 17 26 / 0.05), 0 8px 24px rgb(17 17 26 / 0.05),
-    0 16px 56px rgb(17 17 26 / 0.05);
-  --glass-opaque-color: light-dark(hsl(240 12% 97%), hsl(240 4% 16%));
+
+  --glass-depth: 0 4px 16px rgb(17 17 26 / 0.05), 0 8px 24px rgb(17 17 26 / 0.05), 0 16px 56px rgb(17 17 26 / 0.05);
+  --glass-opaque-color: light-dark(hsl(240deg 12% 97%), hsl(240deg 4% 16%));
 
   position: relative;
   display: flex;
   overflow: hidden;
   border-radius: var(--glass-radius);
   transition: opacity 0.26s ease-out;
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-opaque-color) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }
 
 .glass-surface:focus-visible {
@@ -35,7 +35,7 @@
 }
 
 .glass-surface__filter filter {
-  color-interpolation-filters: sRGB;
+  color-interpolation-filters: srgb;
 }
 
 .glass-surface__canvas,
@@ -47,7 +47,6 @@
   display: none;
   width: 100%;
   height: 100%;
-
   pointer-events: none;
   border-radius: inherit;
 }
@@ -83,39 +82,38 @@
 }
 
 .glass-surface--svg {
-  backdrop-filter: var(--glass-backdrop-filter,) var(--glass-filter)
-    saturate(var(--glass-saturation));
+  backdrop-filter: var(--glass-backdrop-filter,) var(--glass-filter) saturate(var(--glass-saturation));
 }
 
 .glass-surface--fallback {
   --glass-tint: light-dark(
-    hsl(240 12% 97% / calc(0.45 + var(--glass-frost) * 0.5)),
-    hsl(240 4% 16% / calc(0.4 + var(--glass-frost) * 0.5))
+    hsl(240deg 12% 97% / calc(0.45 + var(--glass-frost) * 0.5)),
+    hsl(240deg 4% 16% / calc(0.4 + var(--glass-frost) * 0.5))
   );
+
   --glass-line-color: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.28));
-  --glass-glow-color: light-dark(
-    rgb(255 255 255 / 0.28),
-    rgb(255 255 255 / 0.1)
-  );
+  --glass-glow-color: light-dark(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1));
+
   --glass-bevel:
     inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.12)),
     inset 0 1px 0 light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2));
 
   background: var(--glass-tint);
   box-shadow: var(--glass-bevel);
-  -webkit-backdrop-filter: var(
-    --glass-backdrop-filter,
-    blur(24px) saturate(calc(var(--glass-saturation) * 1.8))
-  );
-  backdrop-filter: var(
-    --glass-backdrop-filter,
-    blur(24px) saturate(calc(var(--glass-saturation) * 1.8))
-  );
+  -webkit-backdrop-filter: var(--glass-backdrop-filter, blur(24px) saturate(calc(var(--glass-saturation) * 1.8)));
+  backdrop-filter: var(--glass-backdrop-filter, blur(24px) saturate(calc(var(--glass-saturation) * 1.8)));
 }
 
 .glass-surface--webgl > .glass-surface__canvas,
 .glass-surface--svg > .glass-surface__frame,
-.glass-surface--webgl > .glass-surface__frame,
+.glass-surface--webgl > .glass-surface__frame {
+  display: block;
+
+  @media (prefers-reduced-transparency: reduce) {
+    display: none;
+  }
+}
+
 .glass-surface--shaped > .glass-surface__glow,
 .glass-surface--shaped > .glass-surface__line {
   display: block;
@@ -134,17 +132,4 @@
 .glass-surface--pending {
   opacity: 0;
   transition: none;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-surface {
-    background: var(--glass-opaque-color) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-
-  .glass-surface > .glass-surface__canvas,
-  .glass-surface > .glass-surface__frame {
-    display: none;
-  }
 }

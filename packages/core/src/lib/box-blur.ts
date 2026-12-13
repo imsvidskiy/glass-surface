@@ -1,10 +1,7 @@
-import { clamp } from "./math";
+import type { GridLine } from "./geometry";
 
-type BlurLine = {
-  length: number;
-  offset: number;
+type BlurLine = GridLine & {
   radius: number;
-  stride: number;
 };
 
 const PASSES = 3;
@@ -12,19 +9,25 @@ const PASSES = 3;
 function blurLine(source: Float32Array, target: Float32Array, { length, offset, radius, stride }: BlurLine): void {
   const weight = 1 / (2 * radius + 1);
 
-  function readCell(index: number): number {
-    return source[offset + clamp(index, 0, length - 1) * stride];
+  const last = length - 1;
+
+  const end = Math.min(radius, last);
+
+  let sum = source[offset] * (radius + 1);
+
+  for (let index = 1; index <= end; index += 1) {
+    sum += source[offset + index * stride];
   }
 
-  let sum = readCell(0) * (radius + 1);
-
-  for (let index = 1; index <= radius; index += 1) {
-    sum += readCell(index);
-  }
+  sum += source[offset + last * stride] * (radius - end);
 
   for (let index = 0; index < length; index += 1) {
+    const entering = Math.min(last, index + radius + 1);
+    const leaving = Math.max(0, index - radius);
+
     target[offset + index * stride] = sum * weight;
-    sum += readCell(index + radius + 1) - readCell(index - radius);
+
+    sum += source[offset + entering * stride] - source[offset + leaving * stride];
   }
 }
 

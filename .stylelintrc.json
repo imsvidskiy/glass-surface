@@ -1,0 +1,19 @@
+{
+  "$schema": "https://www.schemastore.org/stylelintrc.json",
+  "extends": ["stylelint-config-standard", "stylelint-config-recess-order"],
+  "plugins": ["@stylistic/stylelint-plugin"],
+  "rules": {
+    "@stylistic/selector-list-comma-newline-after": "always",
+    "alpha-value-notation": "number",
+    "custom-property-empty-line-before": null,
+    "declaration-empty-line-before": null,
+    "order/order": ["custom-properties", "declarations", "rules", "at-rules"],
+    "property-no-vendor-prefix": [
+      true,
+      {
+        "ignoreProperties": ["-webkit-backdrop-filter"]
+      }
+    ],
+    "selector-class-pattern": "^[a-z][a-z0-9-]*(__[a-z][a-z0-9-]*)?$"
+  }
+}

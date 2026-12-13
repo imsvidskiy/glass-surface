@@ -1,7 +1,6 @@
 import "./control.css";
 import "./toggle-control.css";
-import type { ChangeEvent, ReactNode } from "react";
-import { useCallback } from "react";
+import { type ChangeEvent, type ReactNode, useCallback } from "react";
 
 type ToggleControlProps<Name extends string> = {
   isChecked: boolean;
@@ -17,13 +16,8 @@ export function ToggleControl<Name extends string>({
   onChange,
 }: ToggleControlProps<Name>): ReactNode {
   const handleChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      onChange(event.target.checked, name);
-    },
-    [
-      name,
-      onChange,
-    ]
+    (event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.checked, name),
+    [name, onChange],
   );
 
   return (

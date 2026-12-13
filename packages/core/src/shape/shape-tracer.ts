@@ -1,28 +1,17 @@
-import type { Rectangle, Size } from "../lib/geometry";
-import { isEmptySize } from "../lib/geometry";
+import { isEmptySize, type Rectangle, type Size } from "../lib/geometry";
 import { memoizeLatest } from "../lib/memoize";
 import { getPixelRatio } from "../lib/pixel-ratio";
-import type { ShapeField } from "./shape-field";
-import { measureShape } from "./shape-field";
+import { measureShape, type ShapeField } from "./shape-field";
 import { createGlowMask, createLineMask } from "./shape-masks";
 
-type ShapeLoad =
-  | {
-      source: string;
-      status: "failed" | "loading";
-    }
-  | {
-      image: HTMLImageElement;
-      source: string;
-      status: "loaded";
-    }
-  | {
-      source: null;
-      status: "none";
-    };
+type ShapeLoad = {
+  image: HTMLImageElement;
+  source: string;
+  status: "failed" | "loaded" | "loading";
+  trace: (input: OutlineInput) => ShapeTrace;
+};
 
 type OutlineInput = Size & {
-  image: HTMLImageElement;
   pixelRatio: number;
 };
 
@@ -60,62 +49,28 @@ export type ShapeTracer = {
 
 const CELL_BUDGET = 400_000;
 
-const OUTLINELESS_TRACES: Record<Exclude<ShapeLoad["status"], "loaded">, ShapeTrace> = {
-  failed: {
-    field: null,
-    state: {
-      status: "failed",
-    },
-  },
-  loading: {
-    field: null,
-    state: {
-      status: "loading",
-    },
-  },
-  none: {
-    field: null,
-    state: {
-      status: "none",
-    },
-  },
-};
-
-function loadImage(source: string): Promise<HTMLImageElement | null> {
-  const image = new Image();
-
-  image.crossOrigin = "anonymous";
-  image.decoding = "async";
-
-  return new Promise((resolve) => {
-    image.onload = () => {
-      resolve(image);
-    };
-
-    image.onerror = () => {
-      resolve(null);
-    };
-
-    image.src = source;
-  });
-}
-
-function settleLoad(source: string, image: HTMLImageElement | null): ShapeLoad {
-  if (image === null) {
-    return {
-      source,
-      status: "failed",
-    };
-  }
-
+function emptyTrace(status: Exclude<ShapeState["status"], "ready">): ShapeTrace {
   return {
-    image,
-    source,
-    status: "loaded",
+    field: null,
+
+    state: {
+      status,
+    },
   };
 }
 
-function traceOutline({ height, image, pixelRatio, width }: OutlineInput): ShapeTrace {
+const EMPTY_TRACES = {
+  failed: emptyTrace("failed"),
+  loading: emptyTrace("loading"),
+  none: emptyTrace("none"),
+};
+
+function detachImage(image: HTMLImageElement): void {
+  image.onload = null;
+  image.onerror = null;
+}
+
+function traceOutline(image: HTMLImageElement, { height, pixelRatio, width }: OutlineInput): ShapeTrace {
   const size = {
     height,
     width,
@@ -128,6 +83,7 @@ function traceOutline({ height, image, pixelRatio, width }: OutlineInput): Shape
 
     return {
       field,
+
       state: {
         outline: {
           box: field.box,
@@ -135,66 +91,87 @@ function traceOutline({ height, image, pixelRatio, width }: OutlineInput): Shape
           lineMask: createLineMask(field),
           source: image.src,
         },
+
         status: "ready",
       },
     };
   } catch {
-    return OUTLINELESS_TRACES.failed;
+    return EMPTY_TRACES.failed;
   }
 }
 
 export function createShapeTracer(onLoad: () => void): ShapeTracer {
-  const traceLatest = memoizeLatest(traceOutline);
+  let current: ShapeLoad | null = null;
 
-  let current: ShapeLoad = {
-    source: null,
-    status: "none",
-  };
-
-  async function load(input: string | null): Promise<void> {
+  function load(input: string | null): void {
     const source = input === "" ? null : input;
 
-    if (source === current.source) {
+    if (source === current?.source) {
       return;
+    }
+
+    if (current?.status === "loading") {
+      detachImage(current.image);
     }
 
     if (source === null) {
-      current = {
-        source,
-        status: "none",
-      };
+      current = null;
 
       return;
     }
 
-    current = {
+    const image = new Image();
+
+    const request: ShapeLoad = {
+      image,
       source,
       status: "loading",
+      trace: memoizeLatest((input: OutlineInput) => traceOutline(image, input)),
     };
 
-    const image = await loadImage(source);
+    function finish(status: "failed" | "loaded"): void {
+      if (current !== request) {
+        return;
+      }
 
-    if (source !== current.source) {
-      return;
+      detachImage(image);
+
+      request.status = status;
+
+      onLoad();
     }
 
-    current = settleLoad(source, image);
+    current = request;
 
-    onLoad();
+    image.crossOrigin = "anonymous";
+    image.decoding = "async";
+
+    image.onload = () => {
+      finish("loaded");
+    };
+
+    image.onerror = () => {
+      finish("failed");
+    };
+
+    image.src = source;
   }
 
   function trace(size: Size): ShapeTrace {
+    if (current === null) {
+      return EMPTY_TRACES.none;
+    }
+
     if (current.status !== "loaded") {
-      return OUTLINELESS_TRACES[current.status];
+      return EMPTY_TRACES[current.status];
     }
 
     if (isEmptySize(size)) {
-      return OUTLINELESS_TRACES.loading;
+      return EMPTY_TRACES.loading;
     }
 
-    return traceLatest({
+    return current.trace({
       height: size.height,
-      image: current.image,
       pixelRatio: getPixelRatio(),
       width: size.width,
     });

@@ -1,5 +1,4 @@
-import type { Rectangle, Size } from "./geometry";
-import { isEmptySize } from "./geometry";
+import { isEmptySize, parseLength, type Rectangle, type Size } from "./geometry";
 
 export type ObjectFitStyle = {
   objectFit: string;
@@ -32,17 +31,7 @@ function getFitScale(bounds: Size, natural: Size, fit: string): number {
 }
 
 function placeAlongAxis(freeSpace: number, position: string): number {
-  const value = Number.parseFloat(position);
-
-  if (position.endsWith("%")) {
-    return (value / 100) * freeSpace;
-  }
-
-  if (Number.isFinite(value)) {
-    return value;
-  }
-
-  return freeSpace / 2;
+  return parseLength(position, freeSpace, freeSpace / 2);
 }
 
 export function fitObject(bounds: Rectangle, natural: Size, { objectFit, objectPosition }: ObjectFitStyle): Rectangle {
@@ -55,9 +44,11 @@ export function fitObject(bounds: Rectangle, natural: Size, { objectFit, objectP
   }
 
   const scale = getFitScale(bounds, natural, objectFit);
+
   const width = natural.width * scale;
   const height = natural.height * scale;
-  const [horizontal = DEFAULT_POSITION, vertical = horizontal] = objectPosition.split(" ");
+
+  const [horizontal = DEFAULT_POSITION, vertical = DEFAULT_POSITION] = objectPosition.split(" ");
 
   return {
     height,

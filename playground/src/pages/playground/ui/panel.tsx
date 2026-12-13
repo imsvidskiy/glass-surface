@@ -1,6 +1,5 @@
 import "./panel.css";
-import type { ReactNode } from "react";
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import { SelectControl } from "@/shared/ui/select-control";
 import { SliderControl } from "@/shared/ui/slider-control";
@@ -16,30 +15,38 @@ type PanelProps = {
   settings: Settings;
 };
 
-const COPIED_NOTICE_DURATION = 1500;
+const COPY_NOTICE_DURATION = 1500;
 
 export function Panel({ onChange, onReset, settings }: PanelProps): ReactNode {
-  const [isCopied, setIsCopied] = useState(false);
+  const [copyNotice, setCopyNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (copyNotice === null) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setCopyNotice(null), COPY_NOTICE_DURATION);
+
+    return () => window.clearTimeout(timer);
+  }, [copyNotice]);
 
   const handleCopy = useCallback(async () => {
-    await navigator.clipboard.writeText(createSnippet(settings));
+    try {
+      await navigator.clipboard.writeText(createSnippet(settings));
 
-    setIsCopied(true);
-
-    setTimeout(() => {
-      setIsCopied(false);
-    }, COPIED_NOTICE_DURATION);
-  }, [
-    settings,
-  ]);
+      setCopyNotice("Copied");
+    } catch {
+      setCopyNotice("Copy failed");
+    }
+  }, [settings]);
 
   return (
     <section className="panel">
       <header className="panel__header">
         <h2 className="panel__title">Customize</h2>
 
-        <button className="panel__button" onClick={handleCopy} type="button">
-          {isCopied ? "Copied" : "Copy code"}
+        <button aria-live="polite" className="panel__button" onClick={handleCopy} type="button">
+          {copyNotice === null ? "Copy code" : copyNotice}
         </button>
 
         <button className="panel__button" onClick={onReset} type="button">
@@ -59,15 +66,13 @@ export function Panel({ onChange, onReset, settings }: PanelProps): ReactNode {
         <ToggleControl isChecked={settings.refraction} label="Refraction" name="refraction" onChange={onChange} />
       </PanelGroup>
 
-      {SLIDER_SECTIONS.map((section) => {
-        return (
-          <PanelGroup key={section.title} title={section.title}>
-            {section.sliders.map((slider) => {
-              return <SliderControl {...slider} key={slider.name} onChange={onChange} value={settings[slider.name]} />;
-            })}
-          </PanelGroup>
-        );
-      })}
+      {SLIDER_SECTIONS.map((section) => (
+        <PanelGroup key={section.title} title={section.title}>
+          {section.sliders.map((slider) => (
+            <SliderControl {...slider} key={slider.name} onChange={onChange} value={settings[slider.name]} />
+          ))}
+        </PanelGroup>
+      ))}
 
       <PanelGroup title="Displacement map">
         <SegmentedControl

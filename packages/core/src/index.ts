@@ -1,4 +1,5 @@
 export type { Rectangle, Size } from "./lib/geometry";
+
 export {
   type Backdrop,
   type BackdropElement,
@@ -10,12 +11,15 @@ export {
   type GlassSurfaceOptions,
   resolveOptions,
 } from "./options";
+
 export type { ShapeOutline, ShapeState } from "./shape/shape-tracer";
+
 export {
   createGlassSurfaceController,
   type GlassSurfaceController,
   type GlassSurfaceState,
 } from "./surface/controller";
+
 export {
   describeFilter,
   type FilterDescription,
@@ -23,6 +27,7 @@ export {
   type FilterPrimitiveTag,
   type SvgAttributes,
 } from "./surface/filter";
+
 export type { GlassMode } from "./surface/mode";
 export { createGlassSurface, type GlassSurfaceInstance } from "./surface/mount";
 export { getSurfaceClasses, getSurfaceProperties, type SurfaceProperties, toFilterId } from "./surface/styles";
