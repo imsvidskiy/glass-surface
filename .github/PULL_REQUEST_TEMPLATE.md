@@ -1,16 +1,10 @@
 <!--
-Replace this comment with the body of the merge commit.
+Use a Conventional Commit title. The title and body become the merge commit.
+Describe the user impact, the reason for the change and the main risk.
+Link any issue this closes with `Fixes #N`.
 
-Title: the subject of the merge commit in Conventional Commits form, such as
-`fix(core): keep the shape outline after a resize`.
-
-Body: what changed and why, in a few sentences; the diff shows how. Name the
-risky spot. Write `Fixes #N` when the change closes an issue.
-
-Last line: `Verified:` and the checks you ran, from `bun run check`,
-`bun run build`, `bun run typecheck`, and `bun run test`, plus the browsers
-for a visible change.
-
-A change to a published package carries a changeset: `bun run changeset`.
-A screenshot of a visible change goes in a comment, not in the body.
+For package changes, include a changeset. Attach screenshots in a comment.
+See CONTRIBUTING.md for the checks and conventions.
 -->
+
+Verified:

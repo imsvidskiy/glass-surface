@@ -1,8 +1,7 @@
 # @imsvidskiy/glass-surface
 
-Refractive liquid glass for any element, without a framework.
-
-![The playground: a glass card over a patterned backdrop and the Customize panel](https://raw.githubusercontent.com/imsvidskiy/glass-surface/main/.github/screenshots/playground.webp)
+Add refractive glass to an existing element in JavaScript or TypeScript.
+[Try the playground](https://glass-surface.svidware.workers.dev).
 
 ## Install
 
@@ -10,68 +9,96 @@ Refractive liquid glass for any element, without a framework.
 npm install @imsvidskiy/glass-surface
 ```
 
-pnpm, Yarn, and Bun work the same way.
-
 ## Usage
+
+Give the host element a size and place it over the background.
+
+```html
+<div class="scene">
+  <img id="photo" alt="" src="/photo.jpg" />
+
+  <div id="panel">Now playing</div>
+</div>
+```
+
+```css
+.scene {
+  display: grid;
+  place-items: center;
+}
+
+.scene > * {
+  grid-area: 1 / 1;
+}
+
+#photo {
+  width: 100%;
+}
+
+#panel {
+  width: 200px;
+  height: 80px;
+}
+```
 
 ```ts
 import "@imsvidskiy/glass-surface/style.css";
 import { createGlassSurface } from "@imsvidskiy/glass-surface";
 
 const panel = document.querySelector<HTMLElement>("#panel");
-const photo = document.querySelector<HTMLImageElement>("#photo");
 
-if (panel !== null) {
-  const surface = createGlassSurface(panel, {
-    backdrop: photo,
-  });
-
-  surface.update({
-    distortionScale: -90,
-  });
-  surface.destroy();
+if (panel === null) {
+  throw new Error("Missing panel");
 }
+
+const surface = createGlassSurface(panel, {
+  backdrop: document.querySelector<HTMLImageElement>("#photo"),
+});
+
+surface.update({
+  distortionScale: -90,
+});
 ```
 
-`createGlassSurface` moves the children of the element onto the glass.
-`update` merges new options into the current ones, and `destroy` restores the
-element.
+`createGlassSurface` wraps the host's children in a content layer. Call
+`surface.destroy()` on teardown to restore the children, classes and inline
+properties. Further calls to `destroy` or `update` have no effect.
 
-The [options](https://github.com/imsvidskiy/glass-surface#options) and the
-[renderers](https://github.com/imsvidskiy/glass-surface#renderers) are
-described in the repository README.
+See the [options](https://github.com/imsvidskiy/glass-surface#options),
+[renderer selection](https://github.com/imsvidskiy/glass-surface#renderers) and
+[styling reference](https://github.com/imsvidskiy/glass-surface#styling).
 
 ## Building an adapter
 
-The React component is a thin layer over the same exports, and an adapter for
-another framework can use them too:
+Use `createGlassSurfaceController(input)` when your framework owns the DOM.
+The controller represents one mounted surface. `defaultOptions` and
+`resolveOptions(input)` are also available for preparing initial values.
 
-| Export                                | What it does                                                                                                |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `createGlassSurfaceController`        | Holds the options and the state of one surface, measures the mounted element, and drives the WebGL renderer |
-| `getSurfaceClasses`                   | Returns the classes of the surface for a state                                                              |
-| `getSurfaceProperties`                | Returns the CSS custom properties of the surface for the options and a state                                |
-| `describeFilter`                      | Describes the SVG filter for the options and a state, or returns `null` when the surface doesn't use one    |
-| `toFilterId`                          | Turns a unique id into the id of the filter                                                                 |
-| `resolveOptions` and `defaultOptions` | Fill in the options that aren't given                                                                       |
+1. Generate a unique filter ID with `toFilterId`. Use a distinct alphanumeric
+   identifier per surface, since the helper strips punctuation.
+2. Read `getOptions()` and `getState()`. Apply `getSurfaceClasses(state)` and
+   `getSurfaceProperties(id, options, state)` to the host. Render the children
+   below in order.
+3. Subscribe to changes with `subscribe(listener)` and call `mount(host)` after
+   inserting the host and its canvas. Read the latest options and state on
+   every notification.
+4. Send the complete input to `setOptions(input)`. Omitted keys return to
+   their defaults. Call the cleanup functions returned by `mount` and
+   `subscribe` on teardown.
 
-An adapter renders the markup that the stylesheet expects, inside the mounted
-element and in this order:
+| Child           | Class                    | Purpose                                                                                                   |
+| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `<svg>`         | `glass-surface__filter`  | Render the filter and primitives from `describeFilter(id, options, state)` when it returns a description. |
+| `<canvas>`      | `glass-surface__canvas`  | WebGL drawing target. Keep it mounted across renderer changes.                                            |
+| `<span>`        | `glass-surface__frame`   | Tint and rectangular bevel.                                                                               |
+| `<span>`        | `glass-surface__glow`    | Glow along a traced outline.                                                                              |
+| `<span>`        | `glass-surface__line`    | Rim along a traced outline.                                                                               |
+| Content wrapper | `glass-surface__content` | Original children.                                                                                        |
 
-| Element                               | Class                    | When                                         |
-| ------------------------------------- | ------------------------ | -------------------------------------------- |
-| `<svg>` with the described `<filter>` | `glass-surface__filter`  | While `describeFilter` returns a description |
-| `<canvas>`                            | `glass-surface__canvas`  | Always; the WebGL renderer draws on it       |
-| `<span aria-hidden="true">`           | `glass-surface__frame`   | Always                                       |
-| `<span aria-hidden="true">`           | `glass-surface__glow`    | Always                                       |
-| `<span aria-hidden="true">`           | `glass-surface__line`    | Always                                       |
-| The content                           | `glass-surface__content` | Always                                       |
-
-It subscribes to the controller with `subscribe` and reads `getState` and
-`getOptions` on every change. `setOptions` replaces the options instead of
-merging them. `mount` takes the element once it is in the document and returns
-the function that unmounts it.
+Set `aria-hidden="true"` on the decorative children. The
+[React adapter](https://github.com/imsvidskiy/glass-surface/tree/main/packages/react/src)
+shows the complete markup.
 
 ## License
 
-MIT
+[MIT](https://github.com/imsvidskiy/glass-surface/blob/main/LICENSE)
