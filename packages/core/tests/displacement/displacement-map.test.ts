@@ -67,10 +67,20 @@ test("rectangle maps clamp the inset and radii before calling roundRect", () => 
 
   drawMap(options, RECTANGLE);
 
-  expect(context.roundRect).toHaveBeenLastCalledWith(0, 0, 3, 0, {
-    x: 0,
-    y: 0,
-  });
+  expect(context.roundRect).toHaveBeenLastCalledWith(0, 0, 3, 0, 0);
+});
+
+test("rectangle maps keep the corners of a pill circular", () => {
+  const { context, drawMap } = setup();
+
+  const pill = {
+    ...RECTANGLE,
+    radius: 9999,
+  };
+
+  drawMap(defaultOptions, pill);
+
+  expect(context.roundRect).toHaveBeenNthCalledWith(1, 0, 0, SIZE.width, SIZE.height, SIZE.height / 2);
 });
 
 test("the mapper reuses only the latest map across shape and rectangle changes", () => {

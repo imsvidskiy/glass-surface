@@ -16,10 +16,7 @@ function toCompositeOperation(blendMode: BlendMode): GlobalCompositeOperation {
 function traceRoundedRectangle(context: CanvasRenderingContext2D, { height, width }: Size, radius: number): void {
   context.beginPath();
 
-  context.roundRect(0, 0, width, height, {
-    x: Math.min(radius, width / 2),
-    y: Math.min(radius, height / 2),
-  });
+  context.roundRect(0, 0, width, height, Math.min(radius, width / 2, height / 2));
 }
 
 function fillFade(context: CanvasRenderingContext2D, fade: CanvasGradient, color: string): void {
