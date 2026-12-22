@@ -16,23 +16,23 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
-    "@changesets/cli": "^3.1.0",
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^9.39.5",
     "@stylistic/eslint-plugin": "^6.1.0",
-    "@tsconfig/bases": "^1.0.30",
+    "@tsconfig/bases": "^1.0.31",
     "@types/bun": "^1.4.5",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "lefthook": "^2.3.1",
-    "prettier": "^3.10.2",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
     "publint": "^0.3.25",
     "stylelint": "^18.2.0",
     "stylelint-config-recess-order": "^7.10.2",
     "stylelint-config-standard": "^41.1.0",
     "stylelint-order": "^9.0.0",
-    "tsdown": "^0.23.8",
+    "tsdown": "^0.23.10",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.76.0"
   },
   "packageManager": "bun@1.4.5",
   "private": true,
@@ -42,7 +42,7 @@
       "playground"
     ],
     "catalog": {
-      "@types/react": "^19.3.3",
+      "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
