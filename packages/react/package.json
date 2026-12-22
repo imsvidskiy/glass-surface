@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/package.json",
   "name": "@imsvidskiy/glass-surface-react",
-  "version": "3.4.2",
+  "version": "4.0.0",
   "description": "Refractive liquid glass React component",
   "keywords": [
     "liquid-glass",
