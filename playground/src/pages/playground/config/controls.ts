@@ -1,4 +1,4 @@
-import type { BlendMode, ColorChannel, GlassRenderer } from "@imsvidskiy/glass-surface";
+import type { GlassRenderer } from "@imsvidskiy/glass-surface";
 import type { SliderDefinition } from "@/shared/ui/slider-control";
 import type { NumericSetting } from "../model/settings";
 
@@ -8,39 +8,18 @@ type SliderSection = {
 };
 
 const OFFSET_RANGE = {
-  maximum: 60,
-  minimum: -60,
+  maximum: 30,
+  minimum: -30,
   step: 1,
 };
 
-const OPACITY_RANGE = {
+const FRACTION_RANGE = {
   maximum: 1,
   minimum: 0,
   step: 0.01,
 };
 
 export const RENDERERS: GlassRenderer[] = ["auto", "svg", "webgl"];
-
-export const COLOR_CHANNELS: ColorChannel[] = ["R", "G", "B", "A"];
-
-export const BLEND_MODES: BlendMode[] = [
-  "normal",
-  "multiply",
-  "screen",
-  "overlay",
-  "darken",
-  "lighten",
-  "color-dodge",
-  "color-burn",
-  "hard-light",
-  "soft-light",
-  "difference",
-  "exclusion",
-  "hue",
-  "saturation",
-  "color",
-  "luminosity",
-];
 
 export const SLIDER_SECTIONS: SliderSection[] = [
   {
@@ -80,50 +59,34 @@ export const SLIDER_SECTIONS: SliderSection[] = [
     sliders: [
       {
         label: "Distortion Scale",
-        maximum: 400,
-        minimum: -400,
+        maximum: 200,
+        minimum: -200,
         name: "distortionScale",
         step: 1,
       },
 
       {
-        label: "Border Width",
-        maximum: 0.5,
-        minimum: 0,
-        name: "borderWidth",
-        step: 0.01,
+        ...FRACTION_RANGE,
+        label: "Edge Width",
+        name: "edgeWidth",
       },
 
       {
-        label: "Blur",
-        maximum: 40,
+        label: "Smoothing",
+        maximum: 20,
         minimum: 0,
-        name: "blur",
+        name: "smoothing",
         step: 0.5,
         unit: "px",
       },
 
       {
-        label: "Brightness",
-        maximum: 100,
-        minimum: 0,
-        name: "brightness",
-        step: 1,
-        unit: "%",
-      },
-
-      {
-        ...OPACITY_RANGE,
-        label: "Opacity",
-        name: "opacity",
-      },
-
-      {
-        label: "Displace",
+        label: "Blur",
         maximum: 10,
         minimum: 0,
-        name: "displace",
+        name: "blur",
         step: 0.1,
+        unit: "px",
       },
     ],
 
@@ -157,7 +120,28 @@ export const SLIDER_SECTIONS: SliderSection[] = [
   {
     sliders: [
       {
-        ...OPACITY_RANGE,
+        ...FRACTION_RANGE,
+        label: "Highlight",
+        name: "highlight",
+      },
+
+      {
+        label: "Light Angle",
+        maximum: 180,
+        minimum: -180,
+        name: "lightAngle",
+        step: 1,
+        unit: "°",
+      },
+    ],
+
+    title: "Light",
+  },
+
+  {
+    sliders: [
+      {
+        ...FRACTION_RANGE,
         label: "Background Opacity",
         name: "backgroundOpacity",
       },

@@ -64,6 +64,23 @@ test("scaleSize never returns an empty size", () => {
   });
 });
 
+test("scaleSize keeps both sides above a given minimum", () => {
+  const size = scaleSize(
+    {
+      height: 1,
+      width: 300,
+    },
+
+    0.1,
+    2,
+  );
+
+  expect(size).toEqual({
+    height: 2,
+    width: 30,
+  });
+});
+
 test("parseLength reads a length in pixels", () => {
   expect(parseLength("16px", 200)).toBe(16);
   expect(parseLength("0px", 200)).toBe(0);

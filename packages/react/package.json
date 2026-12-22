@@ -36,8 +36,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@imsvidskiy/glass-surface": "workspace:^",
-    "clsx": "^2.1.1"
+    "@imsvidskiy/glass-surface": "workspace:^"
   },
   "devDependencies": {
     "@types/react": "catalog:",

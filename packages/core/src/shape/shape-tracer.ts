@@ -37,12 +37,12 @@ export type ShapeState =
       readonly status: "ready";
     };
 
-export type ShapeTrace = {
+type ShapeTrace = {
   field: ShapeField | null;
   state: ShapeState;
 };
 
-export type ShapeTracer = {
+type ShapeTracer = {
   load: (source: string | null) => void;
   trace: (size: Size) => ShapeTrace;
 };
@@ -70,13 +70,8 @@ function detachImage(image: HTMLImageElement): void {
   image.onerror = null;
 }
 
-function traceOutline(image: HTMLImageElement, { height, pixelRatio, width }: OutlineInput): ShapeTrace {
-  const size = {
-    height,
-    width,
-  };
-
-  const cellsPerPixel = Math.min(pixelRatio, Math.sqrt(CELL_BUDGET / (width * height)));
+function traceOutline(image: HTMLImageElement, { pixelRatio, ...size }: OutlineInput): ShapeTrace {
+  const cellsPerPixel = Math.min(pixelRatio, Math.sqrt(CELL_BUDGET / (size.width * size.height)));
 
   try {
     const field = measureShape(image, size, cellsPerPixel);
@@ -171,9 +166,8 @@ export function createShapeTracer(onLoad: () => void): ShapeTracer {
     }
 
     return current.trace({
-      height: size.height,
+      ...size,
       pixelRatio: getPixelRatio(),
-      width: size.width,
     });
   }
 

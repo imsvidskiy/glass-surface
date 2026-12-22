@@ -1,39 +1,96 @@
 import { expect, test } from "bun:test";
 import { blurGrid } from "../../src/lib/box-blur";
 
-const COLUMNS = 9;
-const ROWS = 7;
+const GRID = {
+  height: 7,
+  width: 9,
+};
+
+const CELLS = GRID.width * GRID.height;
 
 test("blurGrid leaves a flat grid flat", () => {
-  const grid = new Float32Array(COLUMNS * ROWS).fill(3);
+  const values = new Float32Array(CELLS).fill(3);
 
-  blurGrid(grid, COLUMNS, ROWS, 2);
+  blurGrid(values, GRID, 2);
 
-  for (const value of grid) {
+  for (const value of values) {
     expect(value).toBeCloseTo(3, 5);
   }
 });
 
 test("blurGrid spreads a peak evenly around its cell", () => {
-  const grid = new Float32Array(COLUMNS * ROWS);
-  const center = 3 * COLUMNS + 4;
+  const values = new Float32Array(CELLS);
+  const center = 3 * GRID.width + 4;
 
-  grid[center] = 1;
+  values[center] = 1;
 
-  blurGrid(grid, COLUMNS, ROWS, 1);
+  blurGrid(values, GRID, 1);
 
-  expect(grid[center]).toBeLessThan(1);
-  expect(grid[center]).toBeGreaterThan(grid[center - 1]);
-  expect(grid[center - 1]).toBeCloseTo(grid[center + 1], 6);
-  expect(grid[center - COLUMNS]).toBeCloseTo(grid[center + COLUMNS], 6);
-  expect(grid[center - 1]).toBeCloseTo(grid[center - COLUMNS], 6);
+  expect(values[center]).toBeLessThan(1);
+  expect(values[center]).toBeGreaterThan(values[center - 1]);
+  expect(values[center - 1]).toBeCloseTo(values[center + 1], 6);
+  expect(values[center - GRID.width]).toBeCloseTo(values[center + GRID.width], 6);
+  expect(values[center - 1]).toBeCloseTo(values[center - GRID.width], 6);
 });
 
-test("blurGrid extends the edge cells when the window exceeds the grid", () => {
-  const grid = new Float32Array([0, 1]);
+test("blurGrid keeps an even slope up to the edges", () => {
+  const slope = Float32Array.from(
+    {
+      length: GRID.width,
+    },
 
-  blurGrid(grid, 2, 1, 2);
+    (_, column) => column * 2,
+  );
 
-  expect(grid[0]).toBeCloseTo(62 / 125, 6);
-  expect(grid[1]).toBeCloseTo(63 / 125, 6);
+  const values = slope.slice();
+
+  blurGrid(
+    values,
+
+    {
+      height: 1,
+      width: GRID.width,
+    },
+
+    3,
+  );
+
+  for (const [column, value] of values.entries()) {
+    expect(value).toBeCloseTo(slope[column], 4);
+  }
+});
+
+test("blurGrid handles a window wider than the grid", () => {
+  const values = new Float32Array([0, 1]);
+
+  blurGrid(
+    values,
+
+    {
+      height: 1,
+      width: 2,
+    },
+
+    2,
+  );
+
+  expect(values[0] + values[1]).toBeCloseTo(1, 6);
+  expect(values[1]).toBeGreaterThan(values[0]);
+});
+
+test("blurGrid leaves the grid alone without a radius", () => {
+  const values = new Float32Array([0, 1, 5]);
+
+  blurGrid(
+    values,
+
+    {
+      height: 1,
+      width: 3,
+    },
+
+    0,
+  );
+
+  expect([...values]).toEqual([0, 1, 5]);
 });

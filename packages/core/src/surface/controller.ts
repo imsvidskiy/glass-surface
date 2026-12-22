@@ -1,15 +1,11 @@
 import { createDisplacementMapper, type MapLayout } from "../displacement/displacement-map";
+import { haveSameValues } from "../lib/equality";
 import { EMPTY_SIZE, haveSameSize, isEmptySize, measureCornerRadius, measureElement, type Size } from "../lib/geometry";
-import { haveSameValues, memoizeLatest } from "../lib/memoize";
 import { type GlassSurfaceInput, type GlassSurfaceOptions, resolveOptions } from "../options";
 import { createShapeTracer, type ShapeState } from "../shape/shape-tracer";
 import { createWebglRenderer, type WebglRenderer } from "../webgl/renderer";
-import { type GlassMode, resolveMode } from "./mode";
+import { type GlassMode, resolveMode, resolveRenderedMode } from "./mode";
 import { canUseSvgBackdropFilter } from "./support";
-
-type MapSource = {
-  canvas: HTMLCanvasElement;
-};
 
 type Listener = () => void;
 
@@ -38,10 +34,6 @@ export type GlassSurfaceController = {
 const CANVAS_SELECTOR = ":scope > .glass-surface__canvas";
 const REDUCED_TRANSPARENCY = "(prefers-reduced-transparency: reduce)";
 
-function encodeMap({ canvas }: MapSource): string {
-  return canvas.toDataURL();
-}
-
 function measureSize(element: HTMLElement, previous: Size): Size {
   const size = measureElement(element);
 
@@ -52,24 +44,12 @@ function measureSize(element: HTMLElement, previous: Size): Size {
   return size;
 }
 
-function measureParentRadius(surface: MountedSurface | null): number {
-  const parent = surface?.element.parentElement;
-
-  if (!parent) {
-    return 0;
-  }
-
-  return measureCornerRadius(parent);
-}
-
 export function createGlassSurfaceController(input: GlassSurfaceInput = {}): GlassSurfaceController {
   const listeners = new Set<Listener>();
 
   const shapeTracer = createShapeTracer(updateState);
 
-  const drawMap = createDisplacementMapper();
-
-  const encodeLatestMap = memoizeLatest(encodeMap);
+  const mapper = createDisplacementMapper();
 
   let options = resolveOptions(input);
 
@@ -92,10 +72,6 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
 
   function getState(): GlassSurfaceState {
     return state;
-  }
-
-  function getMap(): HTMLCanvasElement | null {
-    return map;
   }
 
   function subscribe(listener: Listener): () => void {
@@ -142,7 +118,7 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
         canvas,
         element: surface,
         onFailure: handleWebglFailure,
-        readMap: getMap,
+        readMap: () => map,
         readOptions: getOptions,
       });
     } catch {
@@ -181,37 +157,37 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
   }
 
   function resolveRadius(): number {
-    if (options.borderRadius === "inherit") {
-      return measureParentRadius(mounted);
+    if (options.borderRadius !== "inherit") {
+      return options.borderRadius;
     }
 
-    return options.borderRadius;
+    const parent = mounted?.element.parentElement;
+
+    if (!parent) {
+      return 0;
+    }
+
+    return measureCornerRadius(parent);
   }
 
-  function resolveMap(mode: GlassMode, layout: MapLayout): HTMLCanvasElement | null {
+  function updateMap(mode: GlassMode, layout: MapLayout): string {
+    map = null;
+
     if (mode === "fallback") {
-      return null;
+      return "";
     }
 
     if (isEmptySize(layout.size)) {
-      return null;
-    }
-
-    return drawMap(options, layout);
-  }
-
-  function resolveMapUrl(mode: GlassMode): string {
-    if (mode !== "svg") {
       return "";
     }
 
-    if (map === null) {
+    map = mapper.draw(options, layout);
+
+    if (mode === "webgl") {
       return "";
     }
 
-    return encodeLatestMap({
-      canvas: map,
-    });
+    return mapper.encode(map);
   }
 
   function refreshState(): boolean {
@@ -232,24 +208,20 @@ export function createGlassSurfaceController(input: GlassSurfaceInput = {}): Gla
     let displacementMap = "";
 
     try {
-      map = resolveMap(mode, {
+      displacementMap = updateMap(mode, {
         field: shape.field,
         radius,
         size,
       });
-
-      displacementMap = resolveMapUrl(mode);
     } catch {
       destroyRenderer();
-
-      map = null;
 
       mode = "fallback";
     }
 
     const next: GlassSurfaceState = {
       displacementMap,
-      mode,
+      mode: resolveRenderedMode(mode, displacementMap),
       radius,
       shape: shape.state,
       size,

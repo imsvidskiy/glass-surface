@@ -99,7 +99,7 @@ function createContext() {
   };
 }
 
-function mount(displace = 0) {
+function mount(blur = 0) {
   const gl = createContext();
 
   const frames = new Set<FrameRequestCallback>();
@@ -161,7 +161,7 @@ function mount(displace = 0) {
 
   const options = resolveOptions({
     backdrop: backdrop as unknown as Backdrop,
-    displace,
+    blur,
   });
 
   const renderer = createWebglRenderer({
@@ -214,8 +214,8 @@ test.each([
   [0, 1, 1],
   [0.8, 3, 2],
   [8, 4, 3],
-])("displace %d, draw count %d, program count %d", (displace, draws, programs) => {
-  const { gl, onFailure, tick } = mount(displace);
+])("blur %d, draw count %d, program count %d", (blur, draws, programs) => {
+  const { gl, onFailure, tick } = mount(blur);
 
   tick();
 

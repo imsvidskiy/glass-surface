@@ -7,7 +7,6 @@ import {
   resolveOptions,
   toFilterId,
 } from "@imsvidskiy/glass-surface";
-import { clsx } from "clsx";
 import {
   type CSSProperties,
   type ReactNode,
@@ -49,7 +48,7 @@ export function GlassSurface({
 
   const filter = describeFilter(filterId, options, state);
 
-  const surfaceClassName = clsx(getSurfaceClasses(state), className);
+  const surfaceClassName = [...getSurfaceClasses(state), className].filter(Boolean).join(" ");
 
   const surfaceStyle: CSSProperties = {
     ...style,

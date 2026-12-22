@@ -7,12 +7,10 @@ export const REFRACTION_UNIFORMS = [
   "uChannelOffset",
   "uDisplacementMap",
   "uDistortionScale",
-  "uHorizontalChannel",
   "uLevelOfDetail",
   "uSaturation",
   "uSurfaceSize",
   "uTargetSize",
-  "uVerticalChannel",
 ] as const;
 
 export const BLUR_UNIFORMS = ["uDirection", "uRadius", "uSigma", "uSource", "uTargetSize"] as const;
@@ -37,8 +35,6 @@ uniform vec2 uBackdropOrigin;
 uniform vec2 uBackdropStep;
 uniform float uDistortionScale;
 uniform vec3 uChannelOffset;
-uniform int uHorizontalChannel;
-uniform int uVerticalChannel;
 uniform float uLevelOfDetail;
 uniform float uSaturation;
 
@@ -49,8 +45,7 @@ vec4 sampleBackdrop(vec2 base, vec2 shift, float offset) {
 }
 
 vec4 sampleRefracted(vec2 point) {
-  vec4 map = texture(uDisplacementMap, clamp(point / uSurfaceSize, 0.0, 1.0));
-  vec2 shift = vec2(map[uHorizontalChannel], map[uVerticalChannel]) - 0.5;
+  vec2 shift = texture(uDisplacementMap, point / uSurfaceSize).rg - 0.5;
   vec2 base = uBackdropOrigin + point * uBackdropStep;
 
   vec4 red = sampleBackdrop(base, shift, uChannelOffset.r);

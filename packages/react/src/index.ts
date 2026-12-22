@@ -3,8 +3,6 @@
 export type {
   Backdrop,
   BackdropElement,
-  BlendMode,
-  ColorChannel,
   GlassRenderer,
   GlassSurfaceInput,
   GlassSurfaceOptions,

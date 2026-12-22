@@ -1,4 +1,5 @@
-import type { GridLine } from "./geometry";
+import type { Size } from "./geometry";
+import { getColumns, getRows, type GridLine } from "./grid";
 
 type LineBuffers = {
   boundaries: Float64Array;
@@ -15,13 +16,13 @@ function findIntersection(values: Float32Array, vertex: number, position: number
 }
 
 function transformLine(
-  grid: Float32Array,
+  squares: Float32Array,
   { boundaries, values, vertices }: LineBuffers,
   { length, offset, stride }: GridLine,
 ): void {
   let hull = 0;
 
-  values[0] = grid[offset];
+  values[0] = squares[offset];
 
   vertices[0] = 0;
 
@@ -29,7 +30,7 @@ function transformLine(
   boundaries[1] = UNREACHED;
 
   for (let position = 1; position < length; position += 1) {
-    values[position] = grid[offset + position * stride];
+    values[position] = squares[offset + position * stride];
 
     let boundary = findIntersection(values, vertices[hull], position);
 
@@ -56,12 +57,12 @@ function transformLine(
 
     const delta = position - vertices[hull];
 
-    grid[offset + position * stride] = delta * delta + values[vertices[hull]];
+    squares[offset + position * stride] = delta * delta + values[vertices[hull]];
   }
 }
 
-export function transformSquaredDistances(grid: Float32Array, columns: number, rows: number): void {
-  const length = Math.max(columns, rows);
+export function transformSquaredDistances(squares: Float32Array, grid: Size): void {
+  const length = Math.max(grid.width, grid.height);
 
   const buffers: LineBuffers = {
     boundaries: new Float64Array(length + 1),
@@ -69,19 +70,7 @@ export function transformSquaredDistances(grid: Float32Array, columns: number, r
     vertices: new Int32Array(length),
   };
 
-  for (let column = 0; column < columns; column += 1) {
-    transformLine(grid, buffers, {
-      length: rows,
-      offset: column,
-      stride: columns,
-    });
-  }
-
-  for (let row = 0; row < rows; row += 1) {
-    transformLine(grid, buffers, {
-      length: columns,
-      offset: row * columns,
-      stride: 1,
-    });
+  for (const line of [...getColumns(grid), ...getRows(grid)]) {
+    transformLine(squares, buffers, line);
   }
 }

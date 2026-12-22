@@ -1,17 +1,12 @@
 import { createCanvas, getContext2d } from "../lib/canvas";
 import { transformSquaredDistances, UNREACHED } from "../lib/distance-transform";
-import type { Rectangle, Size } from "../lib/geometry";
+import { type Rectangle, scaleSize, type Size } from "../lib/geometry";
 import { fitObject, type ObjectFitStyle } from "../lib/object-fit";
+import { type DepthField, MINIMUM_CELLS } from "./depth-field";
 
-export type ShapeField = {
+export type ShapeField = DepthField & {
   box: Rectangle;
-  cellsPerPixel: number;
-  columns: number;
-  depth: Float32Array;
-  rows: number;
 };
-
-const MINIMUM_CELLS = 2;
 
 const CONTAINED: ObjectFitStyle = {
   objectFit: "contain",
@@ -54,23 +49,12 @@ function readAlpha(image: HTMLImageElement, box: Rectangle, grid: Size, cellsPer
 export function measureShape(image: HTMLImageElement, size: Size, cellsPerPixel: number): ShapeField {
   const box = fitImage(image, size);
 
-  const columns = Math.max(MINIMUM_CELLS, Math.round(size.width * cellsPerPixel));
-  const rows = Math.max(MINIMUM_CELLS, Math.round(size.height * cellsPerPixel));
+  const grid = scaleSize(size, cellsPerPixel, MINIMUM_CELLS);
 
-  const pixels = readAlpha(
-    image,
-    box,
+  const pixels = readAlpha(image, box, grid, cellsPerPixel);
 
-    {
-      height: rows,
-      width: columns,
-    },
-
-    cellsPerPixel,
-  );
-
-  const distanceOutside = new Float32Array(columns * rows);
-  const depth = new Float32Array(columns * rows);
+  const distanceOutside = new Float32Array(grid.width * grid.height);
+  const depth = new Float32Array(grid.width * grid.height);
 
   for (let index = 0; index < depth.length; index += 1) {
     const edge = 0.5 - pixels[index * 4 + 3] / 255;
@@ -80,18 +64,22 @@ export function measureShape(image: HTMLImageElement, size: Size, cellsPerPixel:
     depth[index] = edge <= -0.5 ? UNREACHED : Math.min(edge, 0) ** 2;
   }
 
-  transformSquaredDistances(distanceOutside, columns, rows);
-  transformSquaredDistances(depth, columns, rows);
+  transformSquaredDistances(distanceOutside, grid);
+  transformSquaredDistances(depth, grid);
+
+  let inradius = 0;
 
   for (let index = 0; index < depth.length; index += 1) {
     depth[index] = (Math.sqrt(depth[index]) - Math.sqrt(distanceOutside[index])) / cellsPerPixel;
+
+    inradius = Math.max(inradius, depth[index]);
   }
 
   return {
     box,
     cellsPerPixel,
-    columns,
     depth,
-    rows,
+    grid,
+    inradius,
   };
 }

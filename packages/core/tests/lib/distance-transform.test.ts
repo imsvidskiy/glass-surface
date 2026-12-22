@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
 import { transformSquaredDistances, UNREACHED } from "../../src/lib/distance-transform";
 
-const COLUMNS = 8;
-const ROWS = 6;
+const GRID = {
+  height: 6,
+  width: 8,
+};
 
 const SEEDS = [
   {
@@ -28,25 +30,28 @@ function measureNearestSeed(column: number, row: number): number {
 }
 
 test("transformSquaredDistances measures the squared distance to the nearest seed", () => {
-  const grid = new Float32Array(COLUMNS * ROWS).fill(UNREACHED);
+  const squares = new Float32Array(GRID.width * GRID.height).fill(UNREACHED);
 
   for (const seed of SEEDS) {
-    grid[seed.row * COLUMNS + seed.column] = 0;
+    squares[seed.row * GRID.width + seed.column] = 0;
   }
 
-  transformSquaredDistances(grid, COLUMNS, ROWS);
+  transformSquaredDistances(squares, GRID);
 
-  for (let row = 0; row < ROWS; row += 1) {
-    for (let column = 0; column < COLUMNS; column += 1) {
-      expect(grid[row * COLUMNS + column]).toBe(measureNearestSeed(column, row));
+  for (let row = 0; row < GRID.height; row += 1) {
+    for (let column = 0; column < GRID.width; column += 1) {
+      expect(squares[row * GRID.width + column]).toBe(measureNearestSeed(column, row));
     }
   }
 });
 
 test("transformSquaredDistances preserves fractional costs in a single column", () => {
-  const grid = new Float32Array([0.25, UNREACHED, UNREACHED, UNREACHED, 0.125]);
+  const squares = new Float32Array([0.25, UNREACHED, UNREACHED, UNREACHED, 0.125]);
 
-  transformSquaredDistances(grid, 1, 5);
+  transformSquaredDistances(squares, {
+    height: 5,
+    width: 1,
+  });
 
-  expect(Array.from(grid)).toEqual([0.25, 1.25, 4.125, 1.125, 0.125]);
+  expect(Array.from(squares)).toEqual([0.25, 1.25, 4.125, 1.125, 0.125]);
 });
