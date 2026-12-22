@@ -27,7 +27,7 @@
     },
     "packages/core": {
       "name": "@imsvidskiy/glass-surface",
-      "version": "4.0.0",
+      "version": "4.0.1",
       "devDependencies": {
         "happy-dom": "^21.0.4",
         "typescript": "catalog:",
@@ -35,7 +35,7 @@
     },
     "packages/react": {
       "name": "@imsvidskiy/glass-surface-react",
-      "version": "4.0.0",
+      "version": "4.0.1",
       "dependencies": {
         "@imsvidskiy/glass-surface": "workspace:^",
       },
