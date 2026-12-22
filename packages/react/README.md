@@ -1,7 +1,7 @@
 # @imsvidskiy/glass-surface-react
 
-Refractive glass for React 19. The package entry declares `"use client"` so
-you can render `GlassSurface` from a Server Component. Create refs in a Client Component.
+Refractive glass for React 19.
+[Try the playground](https://glass-surface.svidware.workers.dev) and copy the code.
 
 ## Install
 
@@ -11,8 +11,7 @@ npm install @imsvidskiy/glass-surface-react
 
 ## Usage
 
-Place the image and the surface in the same grid cell. Pass the image ref
-directly so WebGL can read the element when it mounts.
+Place the surface over the image and pass the image ref as `backdrop`.
 
 ```tsx
 "use client";
@@ -51,22 +50,24 @@ export function Player() {
 }
 ```
 
+Without a `backdrop`, you can also render `GlassSurface` from a Server Component.
+
 ## Props
 
-Each [glass option](https://github.com/imsvidskiy/glass-surface#options) is a
-prop. The component also accepts these layout and content props.
+Every [option](https://github.com/imsvidskiy/glass-surface#options) is a prop.
+The component adds these.
 
-| Prop        | Type                | Default | Purpose                                                                       |
-| ----------- | ------------------- | ------- | ----------------------------------------------------------------------------- |
-| `children`  | `ReactNode`         | Empty   | Content displayed on the glass.                                               |
-| `className` | String              | Empty   | Additional classes on the host.                                               |
-| `element`   | `"div"` or `"span"` | `"div"` | Tag for both the host and its content wrapper. Use `"span"` inside a heading. |
-| `height`    | CSS height          | `80`    | Host height. Numeric values use pixels.                                       |
-| `style`     | `CSSProperties`     | Empty   | Inline styles. The dimension props take precedence.                           |
-| `width`     | CSS width           | `200`   | Host width. Numeric values use pixels.                                        |
+| Prop        | Type                | Default | Effect                                                                  |
+| ----------- | ------------------- | ------- | ----------------------------------------------------------------------- |
+| `children`  | `ReactNode`         | None    | Content on the glass.                                                   |
+| `className` | String              | None    | Classes added to the host.                                              |
+| `element`   | `"div"` or `"span"` | `"div"` | Tag of the host and the content wrapper. Use `"span"` inside a heading. |
+| `height`    | CSS height          | `80`    | Height of the host. Numbers are pixels.                                 |
+| `style`     | `CSSProperties`     | None    | Inline styles of the host. `height` and `width` take precedence.        |
+| `width`     | CSS width           | `200`   | Width of the host. Numbers are pixels.                                  |
 
-See [renderer selection](https://github.com/imsvidskiy/glass-surface#renderers)
-and the [styling reference](https://github.com/imsvidskiy/glass-surface#styling).
+See the [renderers](https://github.com/imsvidskiy/glass-surface#renderers) and
+[styling](https://github.com/imsvidskiy/glass-surface#styling).
 
 ## License
 

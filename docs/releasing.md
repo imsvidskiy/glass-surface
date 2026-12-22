@@ -1,58 +1,55 @@
 # Releasing
 
-The core and React packages share a version through the fixed group in
-[Changesets](../.changeset/config.json). A release publishes both packages
-to npm, tags the merge commit on GitHub and deploys the playground.
+Both packages share one version. A release publishes them to npm, tags the merge
+commit on GitHub, and deploys the playground.
 
 ## Versioning
 
-Use the highest applicable bump when writing a changeset.
+Choose the highest bump that applies.
 
-| Bump  | Change                                                                                   |
-| ----- | ---------------------------------------------------------------------------------------- |
-| Major | Breaks existing code or changes the default appearance                                   |
-| Minor | Adds an option, prop, renderer or other public API                                       |
-| Patch | Fixes a bug or improves internals while preserving the public API and default appearance |
+| Bump  | Change                                                                               |
+| ----- | ------------------------------------------------------------------------------------ |
+| Major | Breaks existing code or changes the default appearance                               |
+| Minor | Adds an option, prop, renderer, or other public API                                  |
+| Patch | Fixes a bug or improves internals without changing the API or the default appearance |
 
 ## Prepare the release
 
-1. Update `main` and run `bun run changeset status`. Review the pending changesets.
-2. Create `release/X.Y.Z` and run `bun run version-packages`. Check both
-   package versions and `bun.lock`.
-3. Run the [repository checks](../CONTRIBUTING.md#checks). Commit the generated
-   changes as `chore(release): bump version to X.Y.Z`.
-4. Open `chore(release): prepare X.Y.Z`, merge after CI passes and record
-   the merge commit SHA.
-5. Write the [release notes](#release-notes) in `../notes.md`.
+1. Update `main` and review the pending changesets with `bun run changeset status`.
+2. Create `release/X.Y.Z` and run `bun run version-packages`. Check both package
+   versions and `bun.lock`.
+3. Run the [checks](../CONTRIBUTING.md#checks) and commit as
+   `chore(release): bump version to X.Y.Z`.
+4. Open `chore(release): prepare X.Y.Z` and merge it after CI passes.
+5. Write the [release notes](#release-notes) in `../notes.md`, outside the repository.
 
 ## Publish
 
-Use an up-to-date `main` at the release merge commit. Sign in with
-`bunx npm login` using an account that can publish to `@imsvidskiy`, and
-authenticate the GitHub CLI with `gh auth login`.
+Sign in with `bunx npm login` and `gh auth login`. The npm account needs publish
+access to `@imsvidskiy`.
 
-1. Run `bun run release`. Bun builds the packages and publishes the core before
-   its React dependent. Complete the npm prompts for both packages.
-2. Check the version, commit SHA and notes. GitHub releases are immutable in
-   this repository. Substitute the version and merge commit in the command.
+1. Update `main` to the release merge commit.
+2. Run `bun run release` and complete the npm prompts for both packages.
+3. Check the version, the commit SHA, and the notes, then create the GitHub
+   release. Releases are immutable, so a wrong tag can't be moved.
 
    ```sh
    gh release create vX.Y.Z --target MERGE_COMMIT_SHA --title vX.Y.Z --notes-file ../notes.md
    ```
 
-3. Run `bun run deploy` and check the [playground](https://glass-surface.svidware.workers.dev).
+4. Run `bun run deploy` and check the [playground](https://glass-surface.svidware.workers.dev).
 
 ## Release notes
 
-Review the merged pull requests since the previous tag. Open with one sentence
-summarizing Glass Surface X.Y.Z. Include only sections with entries, in order.
+Review the pull requests merged since the previous tag. Open with one sentence
+about Glass Surface X.Y.Z, then add the sections that have entries, in this order.
 
-- **Added** covers new capabilities.
-- **Changed** opens with breaking changes and migration steps. Summarize
-  refactors and dependency updates at the end.
-- **Fixed** covers bugs that shipped in an earlier release.
+- **Added** lists new capabilities.
+- **Changed** starts with breaking changes and their migration, and ends with
+  refactors and dependencies.
+- **Fixed** lists bugs from earlier releases.
 
-Describe what developers will observe. Format option and prop names as code.
-Close with the contributors' GitHub usernames, excluding bots, and a
-[full changelog](https://github.com/imsvidskiy/glass-surface/compare) linking
+Describe what developers will notice, and format option and prop names as code.
+Close with the GitHub usernames of the contributors, without bots, and a
+[full changelog](https://github.com/imsvidskiy/glass-surface/compare) link to
 `vPREVIOUS...vX.Y.Z`.
