@@ -41,15 +41,37 @@ access to `@imsvidskiy`.
 
 ## Release notes
 
-Review the pull requests merged since the previous tag. Open with one sentence
-about Glass Surface X.Y.Z, then add the sections that have entries, in this order.
+Review the pull requests merged since the previous tag and fill in the template.
+Leave out empty sections.
 
-- **Added** lists new capabilities.
-- **Changed** starts with breaking changes and their migration, and ends with
-  refactors and dependencies.
-- **Fixed** lists bugs from earlier releases.
+```md
+Glass Surface X.Y.Z does this for developers.
 
-Describe what developers will notice, and format option and prop names as code.
-Close with the GitHub usernames of the contributors, without bots, and a
-[full changelog](https://github.com/imsvidskiy/glass-surface/compare) link to
-`vPREVIOUS...vX.Y.Z`.
+## Added
+
+- Use `option` to get this effect.
+
+## Changed
+
+- **Breaking:** Rename `old` to `new`.
+- The surface now behaves like this.
+- The development dependencies are updated.
+
+## Fixed
+
+- This no longer happens in that case.
+
+**Contributors**: @username
+
+**Full changelog**: https://github.com/imsvidskiy/glass-surface/compare/vPREVIOUS...vX.Y.Z
+```
+
+- **Added** starts with how to use the new capability.
+- **Changed** starts with breaking changes, one migration step per item, and ends
+  with refactors and dependencies. A new default is a breaking change.
+- **Fixed** covers only bugs from earlier releases.
+- Describe what developers will notice. Format option and prop names as code.
+- Check every name, default, and number against the code. State a speedup only
+  if you measured it.
+- List contributors by GitHub username, without bots. Don't link single pull
+  requests, since the changelog has them.
