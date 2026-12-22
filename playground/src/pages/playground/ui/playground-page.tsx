@@ -3,7 +3,6 @@ import { type ReactNode, useCallback, useState } from "react";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
 import {
   BACKDROP_NAMES,
-  type BackdropName,
   DEFAULT_BACKDROP_NAME,
   DEFAULT_SETTINGS,
   type SettingChangeHandler,
@@ -22,10 +21,6 @@ export function PlaygroundPage(): ReactNode {
 
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
 
-  const handleBackdropChange = useCallback((name: BackdropName) => {
-    setBackdropName(name);
-  }, []);
-
   const handleSettingChange = useCallback<SettingChangeHandler>((value, name) => {
     setSettings((current): Settings => ({
       ...current,
@@ -43,7 +38,7 @@ export function PlaygroundPage(): ReactNode {
         <SegmentedControl
           label="Backdrop"
           name="backdrop"
-          onChange={handleBackdropChange}
+          onChange={setBackdropName}
           options={BACKDROP_NAMES}
           value={backdropName}
         />

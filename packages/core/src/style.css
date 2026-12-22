@@ -1,11 +1,21 @@
+@property --glass-light-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -45deg;
+}
+
 .glass-surface {
   --glass-tint: light-dark(rgb(255 255 255 / var(--glass-frost)), rgb(0 0 0 / var(--glass-frost)));
-  --glass-line-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.35));
-  --glass-glow-color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+  --glass-line-color: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.2));
+  --glass-glow-color: light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.12));
+  --glass-bevel: inset 0 0 0 1px var(--glass-line-color), inset 0 0 12px 2px var(--glass-glow-color);
 
-  --glass-bevel:
-    inset 0 0 2px 1px var(--glass-line-color), inset 0 0 10px 4px var(--glass-glow-color),
-    inset 0 4px 16px rgb(17 17 26 / 0.05);
+  --glass-rim: linear-gradient(
+    var(--glass-light-angle),
+    rgb(255 255 255 / calc(var(--glass-highlight) * 0.7)) 10%,
+    transparent 40% 60%,
+    rgb(255 255 255 / var(--glass-highlight)) 90%
+  );
 
   --glass-depth: 0 4px 16px rgb(17 17 26 / 0.05), 0 8px 24px rgb(17 17 26 / 0.05), 0 16px 56px rgb(17 17 26 / 0.05);
   --glass-opaque-color: light-dark(hsl(240deg 12% 97%), hsl(240deg 4% 16%));
@@ -20,6 +30,11 @@
     background: var(--glass-opaque-color) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+
+  @media (prefers-contrast: more) {
+    --glass-rim: linear-gradient(currentcolor 0 0) !important;
+    --glass-tint: light-dark(rgb(255 255 255 / 0.85), rgb(0 0 0 / 0.85)) !important;
   }
 }
 
@@ -44,11 +59,17 @@
 .glass-surface__line {
   position: absolute;
   inset: 0;
-  display: none;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   pointer-events: none;
   border-radius: inherit;
+}
+
+.glass-surface__canvas,
+.glass-surface__frame,
+.glass-surface__glow {
+  display: none;
 }
 
 .glass-surface__frame {
@@ -62,8 +83,11 @@
 }
 
 .glass-surface__line {
-  background: var(--glass-line-color);
-  mask: var(--glass-line) 0 0 / 100% 100%;
+  padding: 1.5px;
+  background: var(--glass-rim);
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
 }
 
 .glass-surface__content {
@@ -91,13 +115,6 @@
     hsl(240deg 4% 16% / calc(0.4 + var(--glass-frost) * 0.5))
   );
 
-  --glass-line-color: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.28));
-  --glass-glow-color: light-dark(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1));
-
-  --glass-bevel:
-    inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.12)),
-    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2));
-
   background: var(--glass-tint);
   box-shadow: var(--glass-bevel);
   -webkit-backdrop-filter: var(--glass-backdrop-filter, blur(24px) saturate(calc(var(--glass-saturation) * 1.8)));
@@ -114,11 +131,6 @@
   }
 }
 
-.glass-surface--shaped > .glass-surface__glow,
-.glass-surface--shaped > .glass-surface__line {
-  display: block;
-}
-
 .glass-surface--shaped {
   border-radius: 0;
   box-shadow: none;
@@ -127,6 +139,15 @@
 
 .glass-surface--shaped > .glass-surface__frame {
   box-shadow: none;
+}
+
+.glass-surface--shaped > .glass-surface__glow {
+  display: block;
+}
+
+.glass-surface--shaped > .glass-surface__line {
+  background: var(--glass-rim), var(--glass-line-color);
+  mask: var(--glass-line) 0 0 / 100% 100%;
 }
 
 .glass-surface--pending {

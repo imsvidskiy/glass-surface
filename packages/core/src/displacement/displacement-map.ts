@@ -1,33 +1,25 @@
 import type { Size } from "../lib/geometry";
 import { clamp } from "../lib/math";
 import { memoizeLatest } from "../lib/memoize";
-import type { BlendMode, GlassSurfaceOptions } from "../options";
-import type { ShapeField } from "../shape/shape-field";
-import { createRectangleMap } from "./rectangle-map";
-import { createShapeMap } from "./shape-map";
+import type { GlassSurfaceOptions } from "../options";
+import type { DepthField } from "../shape/depth-field";
+import { measureRectangle } from "../shape/rectangle-field";
+import { createLensMap } from "./lens-map";
 
-type MapInput = Pick<GlassSurfaceOptions, "blur" | "brightness" | "opacity"> & {
-  edgeWidth: number;
-  texelsPerPixel: number;
-};
-
-export type RectangleMapInput = MapInput &
-  Size & {
-    borderRadius: number;
-    mixBlendMode: BlendMode;
-  };
-
-export type ShapeMapInput = MapInput & {
-  field: ShapeField;
+type MapSource = {
+  canvas: HTMLCanvasElement;
 };
 
 export type MapLayout = {
-  field: ShapeField | null;
+  field: DepthField | null;
   radius: number;
   size: Size;
 };
 
-export type DisplacementMapper = (options: GlassSurfaceOptions, layout: MapLayout) => HTMLCanvasElement;
+type DisplacementMapper = {
+  draw: (options: GlassSurfaceOptions, layout: MapLayout) => HTMLCanvasElement;
+  encode: (canvas: HTMLCanvasElement) => string;
+};
 
 const TEXEL_BUDGET = 250_000;
 
@@ -35,41 +27,44 @@ function getTexelsPerPixel({ height, width }: Size): number {
   return Math.min(1, Math.sqrt(TEXEL_BUDGET / (width * height)));
 }
 
-function renderMap(input: RectangleMapInput | ShapeMapInput): HTMLCanvasElement {
-  if ("field" in input) {
-    return createShapeMap(input);
-  }
-
-  return createRectangleMap(input);
-}
-
 export function createDisplacementMapper(): DisplacementMapper {
-  const drawLatest = memoizeLatest(renderMap);
+  const measureLatest = memoizeLatest(measureRectangle);
+  const drawLatest = memoizeLatest(createLensMap);
+  const encodeLatest = memoizeLatest(({ canvas }: MapSource) => canvas.toDataURL());
 
-  function drawMap(options: GlassSurfaceOptions, { field, radius, size }: MapLayout): HTMLCanvasElement {
-    const input: MapInput = {
-      blur: options.blur,
-      brightness: options.brightness,
-      edgeWidth: Math.min(size.width, size.height) * clamp(options.borderWidth, 0, 1) * 0.5,
-      opacity: options.opacity,
-      texelsPerPixel: getTexelsPerPixel(size),
-    };
-
-    if (field === null) {
-      return drawLatest({
-        ...input,
-        borderRadius: Math.max(0, radius),
-        height: size.height,
-        mixBlendMode: options.mixBlendMode,
-        width: size.width,
-      });
+  function resolveField({ field, radius, size }: MapLayout, texelsPerPixel: number): DepthField {
+    if (field !== null) {
+      return field;
     }
 
-    return drawLatest({
-      ...input,
-      field,
+    return measureLatest({
+      cellsPerPixel: texelsPerPixel,
+      cornerRadius: radius,
+      ...size,
     });
   }
 
-  return drawMap;
+  function draw({ edgeWidth, smoothing }: GlassSurfaceOptions, layout: MapLayout): HTMLCanvasElement {
+    const texelsPerPixel = getTexelsPerPixel(layout.size);
+
+    const field = resolveField(layout, texelsPerPixel);
+
+    return drawLatest({
+      edgeWidth: field.inradius * clamp(edgeWidth, 0, 1),
+      field,
+      smoothing: Math.max(0, smoothing),
+      texelsPerPixel,
+    });
+  }
+
+  function encode(canvas: HTMLCanvasElement): string {
+    return encodeLatest({
+      canvas,
+    });
+  }
+
+  return {
+    draw,
+    encode,
+  };
 }

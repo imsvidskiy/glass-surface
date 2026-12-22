@@ -1,6 +1,6 @@
+import { GAUSSIAN_REACH } from "../lib/math";
 import type { GlassSurfaceOptions } from "../options";
 import type { GlassSurfaceState } from "./controller";
-import { resolveRenderedMode } from "./mode";
 
 type Channel = "blue" | "green" | "red";
 
@@ -25,8 +25,6 @@ const CHANNEL_MATRICES: Record<Channel, string> = {
   red: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",
 };
 
-const BLUR_REACH = 3;
-
 function displaceChannel(channel: Channel, offset: number, options: GlassSurfaceOptions): FilterPrimitive[] {
   const displaced = `${channel}-displaced`;
 
@@ -36,8 +34,8 @@ function displaceChannel(channel: Channel, offset: number, options: GlassSurface
         in: "SourceGraphic",
         in2: "map",
         scale: options.distortionScale + offset,
-        xChannelSelector: options.xChannel,
-        yChannelSelector: options.yChannel,
+        xChannelSelector: "R",
+        yChannelSelector: "G",
       },
 
       result: displaced,
@@ -62,12 +60,12 @@ export function describeFilter(
   options: GlassSurfaceOptions,
   { displacementMap, mode, size }: GlassSurfaceState,
 ): FilterDescription | null {
-  if (resolveRenderedMode(mode, displacementMap) !== "svg") {
+  if (mode !== "svg") {
     return null;
   }
 
-  const blur = Math.max(0, options.displace);
-  const padding = Math.ceil(blur * BLUR_REACH);
+  const blur = Math.max(0, options.blur);
+  const padding = Math.ceil(blur * GAUSSIAN_REACH);
 
   return {
     attributes: {

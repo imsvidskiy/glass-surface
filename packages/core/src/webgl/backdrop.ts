@@ -1,5 +1,5 @@
+import { haveSameValues } from "../lib/equality";
 import { isEmptySize, type Rectangle, type Size } from "../lib/geometry";
-import { haveSameValues } from "../lib/memoize";
 import { fitObject } from "../lib/object-fit";
 import type { Backdrop, BackdropElement } from "../options";
 

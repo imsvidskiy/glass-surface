@@ -1,8 +1,9 @@
 import { defaultOptions, type GlassSurfaceOptions } from "@imsvidskiy/glass-surface";
 
-export type Settings = Omit<GlassSurfaceOptions, "borderRadius"> & {
+export type Settings = Omit<GlassSurfaceOptions, "borderRadius" | "lightAngle"> & {
   borderRadius: number;
   height: number;
+  lightAngle: number;
   width: number;
 };
 
@@ -22,5 +23,6 @@ export const DEFAULT_SETTINGS: Settings = {
   ...defaultOptions,
   borderRadius: 28,
   height: 220,
+  lightAngle: -45,
   width: 360,
 };

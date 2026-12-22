@@ -1,4 +1,4 @@
-import { haveSameValues } from "../lib/memoize";
+import { haveSameValues } from "../lib/equality";
 import type { GlassSurfaceOptions } from "../options";
 import { type BackdropVersion, readBackdropVersion } from "./backdrop";
 import { type Frame, measureFrame } from "./frame";
@@ -10,7 +10,7 @@ type Drawing = Frame & {
   options: GlassSurfaceOptions;
 };
 
-export type RendererSource = {
+type RendererSource = {
   canvas: HTMLCanvasElement;
   element: HTMLElement;
   onFailure: () => void;
@@ -21,14 +21,6 @@ export type RendererSource = {
 export type WebglRenderer = {
   destroy: () => void;
 };
-
-function isLatest(latest: Drawing | null, next: Drawing): boolean {
-  if (latest === null) {
-    return false;
-  }
-
-  return haveSameValues(latest, next);
-}
 
 export function createWebglRenderer({
   canvas,
@@ -78,55 +70,64 @@ export function createWebglRenderer({
     drawn = null;
   }
 
-  function renderSurface(): void {
+  function readDrawing(): Drawing | null {
+    const map = readMap();
     const options = readOptions();
 
     const backdrop = readBackdropVersion(options.backdrop, drawn?.backdrop);
 
-    if (backdrop === null) {
-      clearDrawing();
-
-      return;
+    if (map === null) {
+      return null;
     }
 
-    const map = readMap();
-
-    if (map === null) {
-      clearDrawing();
-
-      return;
+    if (backdrop === null) {
+      return null;
     }
 
     const frame = measureFrame(element, backdrop);
 
     if (frame === null) {
-      clearDrawing();
-
-      return;
+      return null;
     }
 
-    const drawing: Drawing = {
+    return {
       ...frame,
       backdrop,
       map,
       options,
     };
+  }
 
-    if (isLatest(drawn, drawing)) {
+  function draw(drawing: Drawing): void {
+    if (drawing.backdrop !== drawn?.backdrop) {
+      painter.uploadBackdrop(drawing.backdrop);
+    }
+
+    if (drawing.map !== drawn?.map) {
+      painter.uploadMap(drawing.map);
+    }
+
+    painter.paint(drawing, drawing.options);
+
+    drawn = drawing;
+  }
+
+  function renderSurface(): void {
+    const drawing = readDrawing();
+
+    if (drawing === null) {
+      clearDrawing();
+
       return;
     }
 
-    if (backdrop !== drawn?.backdrop) {
-      painter.uploadBackdrop(backdrop);
+    if (drawn !== null) {
+      if (haveSameValues(drawn, drawing)) {
+        return;
+      }
     }
 
-    if (map !== drawn?.map) {
-      painter.uploadMap(map);
-    }
-
-    painter.paint(frame, options);
-
-    drawn = drawing;
+    draw(drawing);
   }
 
   function renderFrame(): void {

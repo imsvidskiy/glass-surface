@@ -49,18 +49,6 @@ test("getSurfaceClasses names the mode", () => {
   expect(getSurfaceClasses(state)).toEqual(["glass-surface", "glass-surface--webgl"]);
 });
 
-test("getSurfaceClasses names the fallback until the SVG filter has its displacement map", () => {
-  const state: GlassSurfaceState = {
-    ...createState("svg", {
-      status: "none",
-    }),
-
-    displacementMap: "",
-  };
-
-  expect(getSurfaceClasses(state)).toEqual(["glass-surface", "glass-surface--fallback"]);
-});
-
 test("getSurfaceClasses hides the surface while its shape loads", () => {
   const state = createState("svg", {
     status: "loading",
@@ -80,6 +68,7 @@ test("getSurfaceProperties carries the options and the radius that the styleshee
     ...defaultOptions,
     backgroundOpacity: 0.25,
     borderRadius: 32,
+    highlight: 0.6,
     saturation: 1.4,
   };
 
@@ -94,6 +83,7 @@ test("getSurfaceProperties carries the options and the radius that the styleshee
   expect(getSurfaceProperties("glass-surface-7", options, state)).toEqual({
     "--glass-filter": "url(#glass-surface-7)",
     "--glass-frost": "0.25",
+    "--glass-highlight": "0.6",
     "--glass-radius": "32px",
     "--glass-saturation": "1.4",
   });
@@ -116,6 +106,23 @@ test("getSurfaceProperties takes the radius from the state for an inherited radi
   expect(getSurfaceProperties("glass-surface-7", options, state)).toMatchObject({
     "--glass-radius": "12.5px",
   });
+});
+
+test("getSurfaceProperties sets the light only for an own angle", () => {
+  const state = createState("svg", {
+    status: "none",
+  });
+
+  const options = {
+    ...defaultOptions,
+    lightAngle: 30,
+  };
+
+  expect(getSurfaceProperties("glass-surface-7", options, state)).toMatchObject({
+    "--glass-light-angle": "30deg",
+  });
+
+  expect(getSurfaceProperties("glass-surface-7", defaultOptions, state)).not.toHaveProperty("--glass-light-angle");
 });
 
 test("getSurfaceProperties adds the masks of a traced shape", () => {

@@ -56,7 +56,7 @@ const surface = createGlassSurface(panel, {
 });
 
 surface.update({
-  distortionScale: -90,
+  distortionScale: 120,
 });
 ```
 
@@ -91,8 +91,8 @@ The controller represents one mounted surface. `defaultOptions` and
 | `<svg>`         | `glass-surface__filter`  | Render the filter and primitives from `describeFilter(id, options, state)` when it returns a description. |
 | `<canvas>`      | `glass-surface__canvas`  | WebGL drawing target. Keep it mounted across renderer changes.                                            |
 | `<span>`        | `glass-surface__frame`   | Tint and rectangular bevel.                                                                               |
-| `<span>`        | `glass-surface__glow`    | Glow along a traced outline.                                                                              |
-| `<span>`        | `glass-surface__line`    | Rim along a traced outline.                                                                               |
+| `<span>`        | `glass-surface__glow`    | Glow inside a traced outline.                                                                             |
+| `<span>`        | `glass-surface__line`    | Light along the rim.                                                                                      |
 | Content wrapper | `glass-surface__content` | Original children.                                                                                        |
 
 Set `aria-hidden="true"` on the decorative children. The

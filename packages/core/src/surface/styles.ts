@@ -1,7 +1,6 @@
 import type { GlassSurfaceOptions } from "../options";
 import type { ShapeState } from "../shape/shape-tracer";
 import type { GlassSurfaceState } from "./controller";
-import { resolveRenderedMode } from "./mode";
 
 export type SurfaceProperties = Record<`--glass-${string}`, string>;
 
@@ -20,12 +19,18 @@ export function toFilterId(id: string): string {
   return `glass-surface-${id.replaceAll(/[^\w-]/gu, "")}`;
 }
 
-export function getSurfaceClasses({ displacementMap, mode, shape }: GlassSurfaceState): string[] {
-  return [
-    "glass-surface",
-    `glass-surface--${resolveRenderedMode(mode, displacementMap)}`,
-    ...SHAPE_CLASSES[shape.status],
-  ];
+export function getSurfaceClasses({ mode, shape }: GlassSurfaceState): string[] {
+  return ["glass-surface", `glass-surface--${mode}`, ...SHAPE_CLASSES[shape.status]];
+}
+
+function getLightProperties(lightAngle: GlassSurfaceOptions["lightAngle"]): SurfaceProperties {
+  if (lightAngle === "inherit") {
+    return {};
+  }
+
+  return {
+    "--glass-light-angle": `${lightAngle}deg`,
+  };
 }
 
 export function getSurfaceProperties(
@@ -34,8 +39,10 @@ export function getSurfaceProperties(
   { radius, shape }: GlassSurfaceState,
 ): SurfaceProperties {
   const properties: SurfaceProperties = {
+    ...getLightProperties(options.lightAngle),
     "--glass-filter": `url(#${filterId})`,
     "--glass-frost": `${options.backgroundOpacity}`,
+    "--glass-highlight": `${options.highlight}`,
     "--glass-radius": `${radius}px`,
     "--glass-saturation": `${options.saturation}`,
   };

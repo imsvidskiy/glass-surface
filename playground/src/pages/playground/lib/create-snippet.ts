@@ -1,9 +1,12 @@
 import { defaultOptions } from "@imsvidskiy/glass-surface";
-import type { Settings } from "../model/settings";
+import { DEFAULT_SETTINGS, type Settings } from "../model/settings";
 
 type Prop = [name: string, value: unknown];
 
-const COMPONENT_DEFAULTS: Readonly<Record<string, unknown>> = defaultOptions;
+const COMPONENT_DEFAULTS: Readonly<Record<string, unknown>> = {
+  ...defaultOptions,
+  lightAngle: DEFAULT_SETTINGS.lightAngle,
+};
 
 function isCustomized([name, value]: Prop): boolean {
   return value !== COMPONENT_DEFAULTS[name];

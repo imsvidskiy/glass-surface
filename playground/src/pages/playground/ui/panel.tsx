@@ -1,10 +1,9 @@
 import "./panel.css";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
-import { SelectControl } from "@/shared/ui/select-control";
 import { SliderControl } from "@/shared/ui/slider-control";
 import { ToggleControl } from "@/shared/ui/toggle-control";
-import { BLEND_MODES, COLOR_CHANNELS, RENDERERS, SLIDER_SECTIONS } from "../config/controls";
+import { RENDERERS, SLIDER_SECTIONS } from "../config/controls";
 import { createSnippet } from "../lib/create-snippet";
 import type { SettingChangeHandler, Settings } from "../model/settings";
 import { PanelGroup } from "./panel-group";
@@ -73,32 +72,6 @@ export function Panel({ onChange, onReset, settings }: PanelProps): ReactNode {
           ))}
         </PanelGroup>
       ))}
-
-      <PanelGroup title="Displacement map">
-        <SegmentedControl
-          label="X channel"
-          name="xChannel"
-          onChange={onChange}
-          options={COLOR_CHANNELS}
-          value={settings.xChannel}
-        />
-
-        <SegmentedControl
-          label="Y channel"
-          name="yChannel"
-          onChange={onChange}
-          options={COLOR_CHANNELS}
-          value={settings.yChannel}
-        />
-
-        <SelectControl
-          label="Blend mode"
-          name="mixBlendMode"
-          onChange={onChange}
-          options={BLEND_MODES}
-          value={settings.mixBlendMode}
-        />
-      </PanelGroup>
     </section>
   );
 }

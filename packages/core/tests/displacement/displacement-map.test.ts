@@ -3,39 +3,29 @@ import { createDisplacementMapper } from "../../src/displacement/displacement-ma
 import { defaultOptions } from "../../src/options";
 import { stubGlobals } from "../globals";
 
+const NEUTRAL = 128;
+
 const SIZE = {
-  height: 2,
-  width: 5,
+  height: 40,
+  width: 60,
 };
 
 const RECTANGLE = {
   field: null,
-  radius: -5,
+  radius: 10,
   size: SIZE,
 };
 
 let restore: () => void;
 
 function setup() {
-  const data = new Uint8ClampedArray(SIZE.width * SIZE.height * 4);
+  const image = {
+    data: new Uint8ClampedArray(SIZE.width * SIZE.height * 4),
+  };
 
   const context = {
-    beginPath: mock(),
-
-    createImageData: () => ({
-      data,
-    }),
-
-    createLinearGradient: () => ({
-      addColorStop: mock(),
-    }),
-
-    fill: mock(),
-    fillRect: mock(),
+    createImageData: () => image,
     putImageData: mock(),
-    roundRect: mock(),
-    scale: mock(),
-    translate: mock(),
   };
 
   restore = stubGlobals({
@@ -46,10 +36,16 @@ function setup() {
     },
   });
 
+  function readShift(column: number, row: number): [x: number, y: number] {
+    const index = (row * SIZE.width + column) * 4;
+
+    return [image.data[index] - NEUTRAL, image.data[index + 1] - NEUTRAL];
+  }
+
   return {
     context,
-    data,
-    drawMap: createDisplacementMapper(),
+    mapper: createDisplacementMapper(),
+    readShift,
   };
 }
 
@@ -57,67 +53,83 @@ afterEach(() => {
   restore();
 });
 
-test("rectangle maps clamp the inset and radii before calling roundRect", () => {
-  const { context, drawMap } = setup();
+test("the lens bends every edge toward the middle by the same amount", () => {
+  const { mapper, readShift } = setup();
+
+  mapper.draw(defaultOptions, RECTANGLE);
+
+  const [left, leftDrift] = readShift(0, 20);
+  const [right] = readShift(59, 20);
+  const [topDrift, top] = readShift(30, 0);
+  const [, bottom] = readShift(30, 39);
+
+  expect(left).toBeGreaterThan(60);
+  expect(Math.abs(left + right)).toBeLessThanOrEqual(1);
+  expect(top).toBe(left);
+  expect(Math.abs(top + bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(leftDrift)).toBeLessThanOrEqual(1);
+  expect(Math.abs(topDrift)).toBeLessThanOrEqual(1);
+});
+
+test("the middle of the lens keeps the background in place", () => {
+  const { mapper, readShift } = setup();
+
+  mapper.draw(defaultOptions, RECTANGLE);
+
+  expect(readShift(30, 20)).toEqual([0, 0]);
+  expect(readShift(12, 20)).toEqual([0, 0]);
+});
+
+test("a surface without an edge has a flat map", () => {
+  const { mapper, readShift } = setup();
 
   const options = {
     ...defaultOptions,
-    borderWidth: 2,
+    edgeWidth: 0,
   };
 
-  drawMap(options, RECTANGLE);
+  mapper.draw(options, RECTANGLE);
 
-  expect(context.roundRect).toHaveBeenLastCalledWith(0, 0, 3, 0, 0);
-});
-
-test("rectangle maps keep the corners of a pill circular", () => {
-  const { context, drawMap } = setup();
-
-  const pill = {
-    ...RECTANGLE,
-    radius: 9999,
-  };
-
-  drawMap(defaultOptions, pill);
-
-  expect(context.roundRect).toHaveBeenNthCalledWith(1, 0, 0, SIZE.width, SIZE.height, SIZE.height / 2);
+  expect(readShift(0, 20)).toEqual([0, 0]);
+  expect(readShift(30, 0)).toEqual([0, 0]);
 });
 
 test("the mapper reuses only the latest map across shape and rectangle changes", () => {
-  const { context, data, drawMap } = setup();
+  const { context, mapper } = setup();
 
   const shape = {
     ...RECTANGLE,
 
     field: {
-      box: {
-        ...SIZE,
-        x: 0,
-        y: 0,
-      },
-
       cellsPerPixel: 1,
-      columns: SIZE.width,
-      depth: new Float32Array([-2, -1, 1, -1, -2, -2, -1, 1, -1, -2]),
-      rows: SIZE.height,
+      depth: new Float32Array(SIZE.width * SIZE.height).fill(1),
+      grid: SIZE,
+      inradius: 1,
     },
   };
 
-  const options = {
-    ...defaultOptions,
-    blur: 0,
-  };
+  const rectangle = mapper.draw(defaultOptions, RECTANGLE);
 
-  const rectangle = drawMap(options, RECTANGLE);
+  expect(mapper.draw(defaultOptions, RECTANGLE)).toBe(rectangle);
 
-  expect(drawMap(options, RECTANGLE)).toBe(rectangle);
-
-  const map = drawMap(options, shape);
+  const map = mapper.draw(defaultOptions, shape);
 
   expect(map).not.toBe(rectangle);
-  expect(drawMap(options, shape)).toBe(map);
-  expect(context.putImageData).toHaveBeenCalledTimes(1);
-  expect(data[0]).toBeGreaterThan(data[16]);
-  expect(data[3]).toBe(255);
-  expect(drawMap(options, RECTANGLE)).not.toBe(rectangle);
+  expect(mapper.draw(defaultOptions, shape)).toBe(map);
+  expect(context.putImageData).toHaveBeenCalledTimes(2);
+  expect(mapper.draw(defaultOptions, RECTANGLE)).not.toBe(rectangle);
+});
+
+test("options outside the map keep the drawn map", () => {
+  const { mapper } = setup();
+
+  const map = mapper.draw(defaultOptions, RECTANGLE);
+
+  const options = {
+    ...defaultOptions,
+    distortionScale: 20,
+    highlight: 0,
+  };
+
+  expect(mapper.draw(options, RECTANGLE)).toBe(map);
 });

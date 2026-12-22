@@ -1,4 +1,5 @@
 import { EMPTY_SIZE, haveSameSize, scaleSize, type Size } from "../lib/geometry";
+import { GAUSSIAN_REACH } from "../lib/math";
 import type { GlassSurfaceOptions } from "../options";
 import type { BackdropVersion } from "./backdrop";
 import type { Frame } from "./frame";
@@ -23,15 +24,13 @@ type Direction = {
   y: number;
 };
 
-export type Painter = {
+type Painter = {
   clear: () => void;
   destroy: () => void;
   paint: (frame: Frame, options: GlassSurfaceOptions) => void;
   uploadBackdrop: (source: BackdropVersion) => void;
   uploadMap: (map: HTMLCanvasElement) => void;
 };
-
-const CHANNELS = "RGBA";
 
 const HORIZONTAL: Direction = {
   x: 1,
@@ -137,7 +136,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 
   function drawRefraction(
     frame: Frame,
-    { blueOffset, distortionScale, greenOffset, redOffset, saturation, xChannel, yChannel }: GlassSurfaceOptions,
+    { blueOffset, distortionScale, greenOffset, redOffset, saturation }: GlassSurfaceOptions,
     output: WebGLFramebuffer | null,
     target: Size,
     reduction: number,
@@ -159,9 +158,6 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
     gl.uniform1f(uniforms.uDistortionScale, distortionScale);
 
     gl.uniform3f(uniforms.uChannelOffset, redOffset, greenOffset, blueOffset);
-
-    gl.uniform1i(uniforms.uHorizontalChannel, CHANNELS.indexOf(xChannel));
-    gl.uniform1i(uniforms.uVerticalChannel, CHANNELS.indexOf(yChannel));
 
     gl.uniform1f(uniforms.uLevelOfDetail, getLevelOfDetail(frame, reduction));
     gl.uniform1f(uniforms.uSaturation, saturation);
@@ -187,7 +183,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 
     gl.uniform1f(uniforms.uSigma, sigma);
 
-    gl.uniform1i(uniforms.uRadius, Math.ceil(sigma * 3));
+    gl.uniform1i(uniforms.uRadius, Math.ceil(sigma * GAUSSIAN_REACH));
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -214,7 +210,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 
     const target = scaleSize(layout, pixelRatio);
 
-    const sigma = Math.max(0, options.displace) * pixelRatio;
+    const sigma = Math.max(0, options.blur) * pixelRatio;
 
     syncCanvasSize(target);
 

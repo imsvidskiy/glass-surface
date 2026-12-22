@@ -26,8 +26,8 @@ run `bun run --filter playground build`.
 | -------------------------------- | ----------------------------------------------------------- |
 | `packages/core/src/lib`          | Geometry, canvas, image processing and memoization          |
 | `packages/core/src/options.ts`   | Option types, defaults and resolution                       |
-| `packages/core/src/shape`        | Image loading, signed distances and masks                   |
-| `packages/core/src/displacement` | Rectangle and shape maps                                    |
+| `packages/core/src/shape`        | Image loading, depth fields and masks                       |
+| `packages/core/src/displacement` | Lens optics and the displacement map                        |
 | `packages/core/src/webgl`        | Scheduling, backdrop sampling and drawing                   |
 | `packages/core/src/surface`      | Lifecycle, renderer selection, SVG, styles and DOM mounting |
 | `packages/core/src/style.css`    | Stylesheet shipped by both packages                         |

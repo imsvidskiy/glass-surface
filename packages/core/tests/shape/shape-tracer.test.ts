@@ -122,6 +122,7 @@ test("a loaded shape waits for a size and reuses its signed distance field and m
 
   expect(trace.state.status).toBe("ready");
   expect(trace.field?.depth).toEqual(new Float32Array([-1, 1, -1, -1, 1, -1]));
+  expect(trace.field?.inradius).toBe(1);
 
   expect(
     tracer.trace({

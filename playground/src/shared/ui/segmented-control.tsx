@@ -1,7 +1,14 @@
 import "./control.css";
 import "./segmented-control.css";
 import { type ReactNode, useId } from "react";
-import { type OptionControlProps, useOptionChange } from "@/shared/lib/use-option-change";
+
+type SegmentedControlProps<Name extends string, Value extends string> = {
+  label: string;
+  name: Name;
+  onChange: (value: Value, name: Name) => void;
+  options: readonly Value[];
+  value: Value;
+};
 
 export function SegmentedControl<Name extends string, Value extends string>({
   label,
@@ -9,14 +16,8 @@ export function SegmentedControl<Name extends string, Value extends string>({
   onChange,
   options,
   value,
-}: OptionControlProps<Name, Value>): ReactNode {
+}: SegmentedControlProps<Name, Value>): ReactNode {
   const labelId = useId();
-
-  const handleChange = useOptionChange({
-    name,
-    onChange,
-    options,
-  });
 
   return (
     <div aria-labelledby={labelId} className="control segmented-control" role="radiogroup">
@@ -31,7 +32,7 @@ export function SegmentedControl<Name extends string, Value extends string>({
               checked={option === value}
               className="segmented-control__input"
               name={name}
-              onChange={handleChange}
+              onChange={() => onChange(option, name)}
               type="radio"
               value={option}
             />

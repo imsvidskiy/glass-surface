@@ -27,33 +27,10 @@ test("describeFilter returns null outside the SVG mode", () => {
   expect(describeFilter("glass", defaultOptions, state)).toBeNull();
 });
 
-test("describeFilter returns null while the surface has no displacement map", () => {
-  const state: GlassSurfaceState = {
-    ...STATE,
-    displacementMap: "",
-  };
-
-  expect(describeFilter("glass", defaultOptions, state)).toBeNull();
-});
-
-test("describeFilter returns null for a surface that has no size yet", () => {
-  const state: GlassSurfaceState = {
-    ...STATE,
-    displacementMap: "",
-
-    size: {
-      height: 0,
-      width: 0,
-    },
-  };
-
-  expect(describeFilter("glass", defaultOptions, state)).toBeNull();
-});
-
 test("describeFilter pads the filter region by the reach of the blur", () => {
   const options = {
     ...defaultOptions,
-    displace: 2,
+    blur: 2,
   };
 
   const filter = describeFilter("glass", options, STATE);
@@ -93,9 +70,7 @@ test("describeFilter displaces every color channel by its own scale", () => {
     distortionScale: -100,
     greenOffset: 20,
     redOffset: 10,
-    xChannel: "B",
-    yChannel: "A",
-  } as const;
+  };
 
   const filter = describeFilter("glass", options, STATE);
 
@@ -109,8 +84,8 @@ test("describeFilter displaces every color channel by its own scale", () => {
         in: "SourceGraphic",
         in2: "map",
         scale: -90,
-        xChannelSelector: "B",
-        yChannelSelector: "A",
+        xChannelSelector: "R",
+        yChannelSelector: "G",
       },
 
       result: "red-displaced",
@@ -122,8 +97,8 @@ test("describeFilter displaces every color channel by its own scale", () => {
         in: "SourceGraphic",
         in2: "map",
         scale: -80,
-        xChannelSelector: "B",
-        yChannelSelector: "A",
+        xChannelSelector: "R",
+        yChannelSelector: "G",
       },
 
       result: "green-displaced",
@@ -135,8 +110,8 @@ test("describeFilter displaces every color channel by its own scale", () => {
         in: "SourceGraphic",
         in2: "map",
         scale: -70,
-        xChannelSelector: "B",
-        yChannelSelector: "A",
+        xChannelSelector: "R",
+        yChannelSelector: "G",
       },
 
       result: "blue-displaced",
@@ -169,7 +144,7 @@ test("describeFilter names every primitive once and ends with the blur", () => {
 test("describeFilter clamps negative blur in both the filter region and final pass", () => {
   const options = {
     ...defaultOptions,
-    displace: -1,
+    blur: -1,
   };
 
   const filter = describeFilter("glass", options, STATE);

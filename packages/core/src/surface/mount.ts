@@ -1,21 +1,14 @@
 import type { GlassSurfaceInput } from "../options";
 import { createGlassSurfaceController } from "./controller";
-import { describeFilter, type FilterDescription, type FilterPrimitive, type SvgAttributes } from "./filter";
-import { getSurfaceClasses, getSurfaceProperties, type SurfaceProperties, toFilterId } from "./styles";
-
-type InlineProperty = {
-  priority: string;
-  value: string;
-};
+import { describeFilter } from "./filter";
+import { createFilterRoot, renderFilter } from "./filter-element";
+import { createHost } from "./host";
+import { getSurfaceClasses, getSurfaceProperties, toFilterId } from "./styles";
 
 export type GlassSurfaceInstance = {
   destroy: () => void;
   update: (input: GlassSurfaceInput) => void;
 };
-
-const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-
-const DECORATIONS = ["frame", "glow", "line"];
 
 let instanceCount = 0;
 
@@ -23,67 +16,6 @@ function createFilterId(): string {
   instanceCount += 1;
 
   return toFilterId(String(instanceCount));
-}
-
-function setAttributes(node: Element, attributes: SvgAttributes): void {
-  for (const [name, value] of Object.entries(attributes)) {
-    const text = String(value);
-
-    if (node.getAttribute(name) !== text) {
-      node.setAttribute(name, text);
-    }
-  }
-}
-
-function createSvgElement(tag: string, attributes: SvgAttributes): SVGElement {
-  const node = document.createElementNS(SVG_NAMESPACE, tag);
-
-  setAttributes(node, attributes);
-
-  return node;
-}
-
-function toPrimitiveAttributes({ attributes, result }: FilterPrimitive): SvgAttributes {
-  return {
-    result,
-    ...attributes,
-  };
-}
-
-function createFilter({ attributes, primitives }: FilterDescription): SVGElement {
-  const filter = createSvgElement("filter", attributes);
-
-  for (const primitive of primitives) {
-    filter.append(createSvgElement(primitive.tag, toPrimitiveAttributes(primitive)));
-  }
-
-  return filter;
-}
-
-function updateFilter(filter: Element, { attributes, primitives }: FilterDescription): void {
-  setAttributes(filter, attributes);
-
-  for (const [index, primitive] of primitives.entries()) {
-    setAttributes(filter.children[index], toPrimitiveAttributes(primitive));
-  }
-}
-
-function renderFilter(root: SVGElement, description: FilterDescription | null): void {
-  const filter = root.firstElementChild;
-
-  if (description === null) {
-    filter?.remove();
-
-    return;
-  }
-
-  if (filter === null) {
-    root.append(createFilter(description));
-
-    return;
-  }
-
-  updateFilter(filter, description);
 }
 
 function createPart(tag: "canvas" | "div" | "span", name: string): HTMLElement {
@@ -94,51 +26,12 @@ function createPart(tag: "canvas" | "div" | "span", name: string): HTMLElement {
   return part;
 }
 
-function syncClasses(element: HTMLElement, added: Set<string>, classes: string[]): void {
-  for (const name of added) {
-    if (!classes.includes(name)) {
-      element.classList.remove(name);
+function createDecoration(tag: "canvas" | "span", name: string): HTMLElement {
+  const decoration = createPart(tag, name);
 
-      added.delete(name);
-    }
-  }
+  decoration.ariaHidden = "true";
 
-  for (const name of classes) {
-    if (!element.classList.contains(name)) {
-      element.classList.add(name);
-
-      added.add(name);
-    }
-  }
-}
-
-function syncProperties(
-  style: CSSStyleDeclaration,
-  originals: Map<string, InlineProperty>,
-  properties: SurfaceProperties,
-): void {
-  for (const [name, original] of originals) {
-    if (!Object.hasOwn(properties, name)) {
-      style.setProperty(name, original.value, original.priority);
-
-      originals.delete(name);
-    }
-  }
-
-  for (const [name, value] of Object.entries(properties)) {
-    const current = style.getPropertyValue(name);
-
-    if (!originals.has(name)) {
-      originals.set(name, {
-        priority: style.getPropertyPriority(name),
-        value: current,
-      });
-    }
-
-    if (current !== value) {
-      style.setProperty(name, value);
-    }
-  }
+  return decoration;
 }
 
 export function createGlassSurface(element: HTMLElement, input: GlassSurfaceInput = {}): GlassSurfaceInstance {
@@ -146,38 +39,33 @@ export function createGlassSurface(element: HTMLElement, input: GlassSurfaceInpu
 
   const controller = createGlassSurfaceController(input);
 
-  const canvas = createPart("canvas", "canvas");
+  const host = createHost(element);
+
   const content = createPart("div", "content");
+  const filterRoot = createFilterRoot();
 
-  const filterRoot = createSvgElement("svg", {
-    "aria-hidden": "true",
-    class: "glass-surface__filter",
-  });
+  const decorations = [
+    filterRoot,
+    createDecoration("canvas", "canvas"),
+    createDecoration("span", "frame"),
+    createDecoration("span", "glow"),
+    createDecoration("span", "line"),
+  ];
 
-  const decorations = [canvas, ...DECORATIONS.map((name) => createPart("span", name))];
-
-  const addedClasses = new Set<string>();
-  const originalProperties = new Map<string, InlineProperty>();
   let isDestroyed = false;
 
   function renderSurface(): void {
     const options = controller.getOptions();
     const state = controller.getState();
 
-    syncClasses(element, addedClasses, getSurfaceClasses(state));
-
-    syncProperties(element.style, originalProperties, getSurfaceProperties(filterId, options, state));
+    host.sync(getSurfaceClasses(state), getSurfaceProperties(filterId, options, state));
 
     renderFilter(filterRoot, describeFilter(filterId, options, state));
   }
 
-  for (const decoration of decorations) {
-    decoration.ariaHidden = "true";
-  }
-
   content.append(...element.childNodes);
 
-  element.append(filterRoot, ...decorations, content);
+  element.append(...decorations, content);
 
   const unmount = controller.mount(element);
   const unsubscribe = controller.subscribe(renderSurface);
@@ -195,11 +83,7 @@ export function createGlassSurface(element: HTMLElement, input: GlassSurfaceInpu
 
     unsubscribe();
 
-    syncClasses(element, addedClasses, []);
-
-    syncProperties(element.style, originalProperties, {});
-
-    filterRoot.remove();
+    host.restore();
 
     for (const decoration of decorations) {
       decoration.remove();

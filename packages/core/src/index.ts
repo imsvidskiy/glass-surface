@@ -3,8 +3,6 @@ export type { Rectangle, Size } from "./lib/geometry";
 export {
   type Backdrop,
   type BackdropElement,
-  type BlendMode,
-  type ColorChannel,
   defaultOptions,
   type GlassRenderer,
   type GlassSurfaceInput,

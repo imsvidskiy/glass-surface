@@ -6,26 +6,6 @@ export type Backdrop =
       readonly current: BackdropElement | null;
     };
 
-export type BlendMode =
-  | "color"
-  | "color-burn"
-  | "color-dodge"
-  | "darken"
-  | "difference"
-  | "exclusion"
-  | "hard-light"
-  | "hue"
-  | "lighten"
-  | "luminosity"
-  | "multiply"
-  | "normal"
-  | "overlay"
-  | "saturation"
-  | "screen"
-  | "soft-light";
-
-export type ColorChannel = "A" | "B" | "G" | "R";
-
 export type GlassRenderer = "auto" | "svg" | "webgl";
 
 export type GlassSurfaceOptions = {
@@ -34,20 +14,17 @@ export type GlassSurfaceOptions = {
   blueOffset: number;
   blur: number;
   borderRadius: number | "inherit";
-  borderWidth: number;
-  brightness: number;
-  displace: number;
   distortionScale: number;
+  edgeWidth: number;
   greenOffset: number;
-  mixBlendMode: BlendMode;
-  opacity: number;
+  highlight: number;
+  lightAngle: number | "inherit";
   redOffset: number;
   refraction: boolean;
   renderer: GlassRenderer;
   saturation: number;
   shape: string | null;
-  xChannel: ColorChannel;
-  yChannel: ColorChannel;
+  smoothing: number;
 };
 
 export type GlassSurfaceInput = {
@@ -57,23 +34,20 @@ export type GlassSurfaceInput = {
 export const defaultOptions: Readonly<GlassSurfaceOptions> = {
   backdrop: null,
   backgroundOpacity: 0,
-  blueOffset: 20,
-  blur: 11,
+  blueOffset: 8,
+  blur: 0.8,
   borderRadius: 20,
-  borderWidth: 0.07,
-  brightness: 50,
-  displace: 0.8,
-  distortionScale: -180,
-  greenOffset: 10,
-  mixBlendMode: "difference",
-  opacity: 0.93,
+  distortionScale: 80,
+  edgeWidth: 0.5,
+  greenOffset: 4,
+  highlight: 0.8,
+  lightAngle: "inherit",
   redOffset: 0,
   refraction: true,
   renderer: "auto",
   saturation: 1,
   shape: null,
-  xChannel: "R",
-  yChannel: "G",
+  smoothing: 4,
 };
 
 const OPTION_KEYS = Object.keys(defaultOptions) as (keyof GlassSurfaceOptions)[];
