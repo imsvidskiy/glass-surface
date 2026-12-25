@@ -17,14 +17,14 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "^6.3.1",
-    "cf": "1.1.0",
+    "cf": "1.2.0",
     "steiger": "^0.10.0",
     "typescript": "catalog:",
-    "vite": "^8.4.3"
+    "vite": "^8.4.4"
   },
   "private": true
 }
